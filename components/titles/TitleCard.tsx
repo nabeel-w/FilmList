@@ -1,8 +1,9 @@
-import { ImageOff, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatRating, titleHref, tmdbImage, yearOf } from "@/lib/format";
 import type { TitleSummary } from "@/lib/tmdb/types";
+import reel from "@/public/characters/reel.webp";
 
 export default function TitleCard({ title }: { title: TitleSummary }) {
   const rating = formatRating(title.rating);
@@ -24,7 +25,7 @@ export default function TitleCard({ title }: { title: TitleSummary }) {
           />
         ) : (
           <div className="text-muted-foreground flex size-full flex-col items-center justify-center gap-2 text-sm">
-            <ImageOff className="size-6" aria-hidden="true" />
+            <Image src={reel} alt="" className="size-16 opacity-80" />
             No poster
           </div>
         )}

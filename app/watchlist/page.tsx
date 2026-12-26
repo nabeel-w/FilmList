@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import Notice from "@/components/layout/Notice";
 import StatusSelect from "@/components/titles/StatusSelect";
 import TitleCard from "@/components/titles/TitleCard";
 import { TITLE_GRID, TitleGridSkeleton } from "@/components/titles/TitleGrid";
@@ -10,29 +11,24 @@ import { db } from "@/lib/db";
 import { signInHref } from "@/lib/navigation";
 import { DEFAULT_REGION } from "@/lib/region";
 import { getTitle } from "@/lib/tmdb";
+import popcorn from "@/public/characters/popcorn.webp";
+import waving from "@/public/characters/waving.webp";
 
 export const metadata: Metadata = { title: "Watchlist" };
-
-function Notice({ text, href, action }: { text: string; href: string; action: string }) {
-  return (
-    <div className="bg-card rounded-xl border p-8 text-center">
-      <p className="text-muted-foreground mb-5 text-lg">{text}</p>
-      <Button asChild size="lg">
-        <Link href={href}>{action}</Link>
-      </Button>
-    </div>
-  );
-}
 
 async function WatchlistItems() {
   const user = await getCurrentUser();
   if (!user) {
     return (
       <Notice
-        text="Sign in to see your watchlist."
-        href={signInHref("/watchlist")}
-        action="Sign in"
-      />
+        image={waving}
+        heading={<h2>Come on in</h2>}
+        text="Sign in to see your watchlist, or create an account to start one."
+      >
+        <Button asChild size="lg">
+          <Link href={signInHref("/watchlist")}>Sign in</Link>
+        </Button>
+      </Notice>
     );
   }
 
@@ -41,7 +37,17 @@ async function WatchlistItems() {
     orderBy: { addedAt: "desc" },
   });
   if (items.length === 0) {
-    return <Notice text="Your watchlist is empty." href="/" action="Find something to watch" />;
+    return (
+      <Notice
+        image={popcorn}
+        heading={<h2>The popcorn is ready</h2>}
+        text="Your watchlist is empty. Save a movie or TV show and it will show up here."
+      >
+        <Button asChild size="lg">
+          <Link href="/">Find something to watch</Link>
+        </Button>
+      </Notice>
+    );
   }
 
   const loaded = await Promise.all(

@@ -10,7 +10,11 @@ import "@/styles/globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face" });
 
+// Vercel sets this while building. Link previews need absolute image addresses.
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(productionHost ? `https://${productionHost}` : "http://localhost:3000"),
   title: { default: "FilmList", template: "%s | FilmList" },
   description:
     "Explore movies and TV shows, see where to watch them, and keep a watchlist of everything you want to see next.",
@@ -33,7 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main
           id="content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-12 outline-none sm:px-6 sm:pt-10 lg:px-8"
+          className="mx-auto w-full max-w-7xl flex-1 overflow-x-clip px-4 pt-6 pb-12 outline-none sm:px-6 sm:pt-10 lg:px-8"
         >
           {children}
         </main>

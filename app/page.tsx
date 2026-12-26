@@ -1,5 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
+import FriendsHero from "@/components/hero/FriendsHero";
+import Features from "@/components/home/Features";
 import SearchForm from "@/components/search/SearchForm";
 import TitleRow, { TitleRowSkeleton } from "@/components/titles/TitleRow";
 import { getTrending } from "@/lib/tmdb";
@@ -18,7 +20,7 @@ async function Trending({ mediaType, heading }: (typeof ROWS)[number]) {
 export default function HomePage() {
   return (
     <>
-      <section className="flex flex-col items-center py-6 text-center sm:py-14">
+      <section className="flex flex-col items-center pb-10 text-center sm:pt-4 sm:pb-14">
         <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
           Find something <span className="text-gradient-brand">worth watching</span>
         </h1>
@@ -29,6 +31,7 @@ export default function HomePage() {
         <div className="mt-7 flex w-full justify-center sm:mt-9">
           <SearchForm />
         </div>
+        <FriendsHero />
       </section>
 
       <div className="space-y-10">
@@ -41,6 +44,8 @@ export default function HomePage() {
           </section>
         ))}
       </div>
+
+      <Features />
     </>
   );
 }
