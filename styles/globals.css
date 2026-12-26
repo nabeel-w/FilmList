@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 
 /* The light, warm FilmList theme. Every colour in the UI comes from these tokens. */
+/* The theme is light only. Without this, `dark:` styles in components/ui follow the device setting. */
+@custom-variant dark (&:is(.dark *));
+
 :root {
   --radius: 0.75rem;
 

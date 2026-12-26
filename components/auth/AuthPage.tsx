@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,8 +21,21 @@ async function Content({ mode, searchParams }: AuthPageProps) {
 
 export default function AuthPage(props: AuthPageProps) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-112 w-full max-w-md rounded-xl" />}>
-      <Content {...props} />
-    </Suspense>
+    <>
+      <Suspense fallback={<Skeleton className="mx-auto h-112 w-full max-w-md rounded-xl" />}>
+        <Content {...props} />
+      </Suspense>
+      <p className="text-muted-foreground mx-auto mt-5 max-w-md text-center text-sm">
+        By continuing, you agree to the{" "}
+        <Link className="underline underline-offset-4" href="/terms">
+          terms of use
+        </Link>
+        . The{" "}
+        <Link className="underline underline-offset-4" href="/privacy">
+          privacy policy
+        </Link>{" "}
+        explains what we store.
+      </p>
+    </>
   );
 }

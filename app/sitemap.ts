@@ -19,6 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const titles = lists.flatMap<TitleSummary>((list) =>
     list.status === "fulfilled" ? list.value : [],
   );
-  const paths = new Set(["/", ...titles.map(titleHref)]);
+  const paths = new Set(["/", "/support", "/privacy", "/terms", ...titles.map(titleHref)]);
   return [...paths].map((path) => ({ url: absoluteUrl(path) }));
 }
