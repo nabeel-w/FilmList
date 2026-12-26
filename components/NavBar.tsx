@@ -3,6 +3,7 @@
 import { Clapperboard } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut, useSession } from "@/lib/auth-client";
 import LoginModal from "./LoginModal";
@@ -10,9 +11,16 @@ import LoginModal from "./LoginModal";
 const FALLBACK_AVATAR = "/assets/images/logo2.svg";
 
 export default function NavBar({ googleEnabled }: { googleEnabled: boolean }) {
+  const router = useRouter();
   const { data: session } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+
+  async function handleSignOut() {
+    setMenuOpen(false);
+    await signOut();
+    router.refresh();
+  }
 
   const avatar = (
     <Image
@@ -50,7 +58,7 @@ export default function NavBar({ googleEnabled }: { googleEnabled: boolean }) {
               <Clapperboard className="mx-2" aria-hidden="true" />
               Watchlist
             </Link>
-            <button className="outline_btn me-2" type="button" onClick={() => signOut()}>
+            <button className="outline_btn me-2" type="button" onClick={handleSignOut}>
               Sign Out
             </button>
             {avatar}
@@ -82,7 +90,7 @@ export default function NavBar({ googleEnabled }: { googleEnabled: boolean }) {
                   <Clapperboard className="mx-2" aria-hidden="true" />
                   Watchlist
                 </Link>
-                <button type="button" onClick={() => signOut()} className="black_btn mt-5 w-full">
+                <button type="button" onClick={handleSignOut} className="black_btn mt-5 w-full">
                   Sign Out
                 </button>
               </div>

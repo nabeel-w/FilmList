@@ -1,57 +1,71 @@
-"use client";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import StatusSelect from "@/components/StatusSelect";
+import TitleCard from "@/components/TitleCard";
+import { TitleGridSkeleton } from "@/components/TitleGrid";
+import { getCurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { DEFAULT_REGION } from "@/lib/region";
+import { getTitle } from "@/lib/tmdb";
 
-import { useEffect, useState } from "react";
-import ErrorAlert from "@/components/ErrorAlert";
-import MovieCard from "@/components/MovieCard";
-import { useSession } from "@/lib/auth-client";
-import type { MovieDetails, MovieDetailsResponse, WatchlistEntry } from "@/types/tmdb";
+export const metadata: Metadata = { title: "Watchlist | FilmList" };
 
-interface WatchlistMovie {
-  movie: MovieDetails;
-  watched: boolean;
-}
+async function WatchlistItems() {
+  const user = await getCurrentUser();
+  if (!user) return <p className="text-center text-lg">Sign in to see your watchlist.</p>;
 
-async function loadWatchlist(): Promise<WatchlistMovie[]> {
-  const response = await fetch("/api/watchlist");
-  if (!response.ok) throw new Error(`Request failed with ${response.status}`);
-  const { movies } = (await response.json()) as { movies: WatchlistEntry[] };
+  const items = await db().watchlistItem.findMany({
+    where: { userId: user.id },
+    orderBy: { addedAt: "desc" },
+  });
+  if (items.length === 0) return <p className="text-center text-lg">Your watchlist is empty.</p>;
 
   const loaded = await Promise.all(
-    movies.map(async ({ id, watched }) => {
-      const details = await fetch(`/api/getMovie?id=${id}`);
-      if (!details.ok) return null;
-      const { movieData } = (await details.json()) as MovieDetailsResponse;
-      return movieData ? { movie: movieData, watched } : null;
-    }),
+    items.map(async (item) => ({
+      item,
+      // One title that fails to load must not hide the rest.
+      title: await getTitle(
+        item.mediaType === "MOVIE" ? "movie" : "tv",
+        item.tmdbId,
+        DEFAULT_REGION,
+      ).catch(() => null),
+    })),
   );
-  return loaded.filter((item) => item !== null);
+  const missing = loaded.filter(({ title }) => !title).length;
+
+  return (
+    <>
+      {missing > 0 && (
+        <p role="status" className="mb-4 text-center">
+          {missing} saved {missing === 1 ? "title" : "titles"} could not be loaded right now.
+        </p>
+      )}
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
+        {loaded.map(
+          ({ item, title }) =>
+            title && (
+              <li key={item.id}>
+                <TitleCard title={title} />
+                <StatusSelect
+                  title={{ mediaType: title.mediaType, id: title.id }}
+                  name={title.name}
+                  status={item.status}
+                />
+              </li>
+            ),
+        )}
+      </ul>
+    </>
+  );
 }
 
 export default function WatchlistPage() {
-  const { data: session, isPending } = useSession();
-  const userId = session?.user.id;
-  const [items, setItems] = useState<WatchlistMovie[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!userId) return;
-    loadWatchlist()
-      .then(setItems)
-      .catch(() => setError("Could not load your watchlist"));
-  }, [userId]);
-
   return (
-    <div>
-      <h2 className="head_text text-center">Watchlist</h2>
-      {!isPending && !session && (
-        <h3 className="m-10 text-center text-3xl text-red-600">You aren&apos;t logged in</h3>
-      )}
-      {error && <ErrorAlert message={error} onClose={() => setError(null)} />}
-      <div className="mt-28 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-4">
-        {items.map(({ movie, watched }) => (
-          <MovieCard key={movie.id} movie={movie} inWatchlist watched={watched} />
-        ))}
-      </div>
-    </div>
+    <section className="w-full pb-12">
+      <h1 className="head_text mb-10 text-center">Watchlist</h1>
+      <Suspense fallback={<TitleGridSkeleton />}>
+        <WatchlistItems />
+      </Suspense>
+    </section>
   );
 }

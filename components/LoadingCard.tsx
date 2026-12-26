@@ -1,13 +1,11 @@
-function LoadingCard() {
+export default function LoadingCard() {
   return (
-    <div className="w-96 overflow-hidden rounded shadow-lg sm:w-64">
-      <div className="h-96 w-full animate-pulse bg-gray-300"></div>
-      <div className="py-4 pe-6 ps-3">
-        <div className="mb-2 h-6 animate-pulse rounded bg-gray-300 text-xl font-bold"></div>
-        <p className="ms-1 h-4 animate-pulse rounded bg-gray-300 text-sm font-semibold text-gray-500"></p>
+    <div className="overflow-hidden rounded-lg shadow-lg">
+      <div className="aspect-[2/3] animate-pulse bg-gray-300" />
+      <div className="space-y-2 p-3">
+        <div className="h-5 animate-pulse rounded bg-gray-300" />
+        <div className="h-4 w-1/2 animate-pulse rounded bg-gray-300" />
       </div>
     </div>
   );
 }
-
-export default LoadingCard;
