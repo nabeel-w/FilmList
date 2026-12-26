@@ -44,6 +44,13 @@ const provider = z.object({
 });
 const providers = z.array(provider).default([]);
 
+export const watchProvidersSchema = z.object({
+  results: z.record(
+    z.string(),
+    z.object({ link: z.url(), flatrate: providers, rent: providers, buy: providers }),
+  ),
+});
+
 const detailFields = {
   genres: z.array(genre).default([]),
   tagline: text,
@@ -57,12 +64,7 @@ const detailFields = {
       z.object({ key: z.string(), site: z.string(), type: z.string(), official: z.boolean() }),
     ),
   }),
-  "watch/providers": z.object({
-    results: z.record(
-      z.string(),
-      z.object({ link: z.url(), flatrate: providers, rent: providers, buy: providers }),
-    ),
-  }),
+  "watch/providers": watchProvidersSchema,
 };
 const castFields = { id: z.number(), name: z.string(), profile_path: text };
 

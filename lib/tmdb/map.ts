@@ -6,6 +6,7 @@ import type {
   movieSummarySchema,
   tvDetailsSchema,
   tvSummarySchema,
+  watchProvidersSchema,
 } from "./schemas";
 import type { MediaType, TitleDetails, TitleSummary, WatchOptions } from "./types";
 
@@ -78,8 +79,11 @@ function pickTrailer(videos: MovieDetails["videos"]["results"]): string | null {
   return best?.key ?? null;
 }
 
-function mapWatchOptions(raw: MovieDetails | TvDetails, region: string): WatchOptions | null {
-  const local = raw["watch/providers"].results[region];
+export function mapWatchOptions(
+  raw: z.output<typeof watchProvidersSchema>,
+  region: string,
+): WatchOptions | null {
+  const local = raw.results[region];
   if (!local) return null;
   const map = (list: typeof local.flatrate) =>
     list.map((item) => ({
@@ -103,7 +107,7 @@ function mapDetails(raw: MovieDetails | TvDetails, region: string) {
     status: raw.status,
     language: language?.english_name ?? raw.original_language?.toUpperCase() ?? null,
     trailerKey: pickTrailer(raw.videos.results),
-    watchOptions: mapWatchOptions(raw, region),
+    watchOptions: mapWatchOptions(raw["watch/providers"], region),
   };
 }
 

@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { formatRating, formatRuntime, tmdbImage, yearOf } from "@/lib/format";
-import { DEFAULT_REGION } from "@/lib/region";
 import { hostFor } from "@/lib/share/host";
 import { jpegResponse, renderShareCard } from "@/lib/share/render";
 import { getTitle } from "@/lib/tmdb";
@@ -49,7 +48,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/og/[medi
     return new Response(null, { status: 404 });
   }
   try {
-    const title = await getTitle(mediaType, Number(id), DEFAULT_REGION);
+    const title = await getTitle(mediaType, Number(id));
     if (!title) return new Response(null, { status: 404 });
     return await titleCard(title);
   } catch (error) {

@@ -1,5 +1,6 @@
 import { ExternalLink, Play, Star, UserRound } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import JsonLd from "@/components/JsonLd";
@@ -10,19 +11,20 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { genreHref } from "@/lib/filters";
 import { formatDate, formatRating, formatRuntime, tmdbImage, yearOf } from "@/lib/format";
 import { getListsForTitle } from "@/lib/lists/store";
-import { DEFAULT_REGION, DEFAULT_REGION_NAME } from "@/lib/region";
 import { titleStructuredData } from "@/lib/seo/structured-data";
 import { summarize } from "@/lib/seo/summary";
 import { getTitle } from "@/lib/tmdb";
-import type { MediaType, TitleDetails, WatchProvider } from "@/lib/tmdb/types";
+import type { MediaType, TitleDetails } from "@/lib/tmdb/types";
 import TitleRow from "./TitleRow";
 import WatchlistButton from "./WatchlistButton";
+import WhereToWatch, { RegionalSummary, WhereToWatchSkeleton } from "./WhereToWatch";
 
 export async function loadTitle(mediaType: MediaType, id: string) {
   if (!/^[1-9]\d{0,9}$/.test(id)) notFound();
-  return (await getTitle(mediaType, Number(id), DEFAULT_REGION)) ?? notFound();
+  return (await getTitle(mediaType, Number(id))) ?? notFound();
 }
 
 async function WatchlistControl({ mediaType, id }: { mediaType: MediaType; id: number }) {
@@ -50,53 +52,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="mb-4 text-2xl font-bold tracking-tight">{title}</h2>
       {children}
     </section>
-  );
-}
-
-function Providers({ label, providers }: { label: string; providers: WatchProvider[] }) {
-  if (providers.length === 0) return null;
-  return (
-    <div>
-      <h3 className="text-muted-foreground mb-2 text-sm font-semibold">{label}</h3>
-      <ul className="flex flex-wrap gap-2">
-        {providers.map((provider) => (
-          <li key={provider.id}>
-            <Image
-              src={tmdbImage(provider.logoPath, "w92")}
-              alt={provider.name}
-              title={provider.name}
-              width={48}
-              height={48}
-              className="rounded-lg ring-1 ring-black/10"
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function WhereToWatch({ options }: { options: TitleDetails["watchOptions"] }) {
-  return (
-    <aside className="bg-card h-fit space-y-4 rounded-xl border p-5">
-      <h2 className="text-xl font-bold tracking-tight">Where to watch</h2>
-      {options ? (
-        <>
-          <Providers label="Stream" providers={options.stream} />
-          <Providers label="Rent" providers={options.rent} />
-          <Providers label="Buy" providers={options.buy} />
-          <p className="text-muted-foreground text-xs">
-            In {DEFAULT_REGION_NAME}, from{" "}
-            <a className="underline underline-offset-2" href={options.link}>
-              JustWatch
-            </a>
-            .
-          </p>
-        </>
-      ) : (
-        <p className="text-muted-foreground">Not available online in {DEFAULT_REGION_NAME} yet.</p>
-      )}
-    </aside>
   );
 }
 
@@ -170,13 +125,20 @@ export default async function TitleView({ mediaType, id }: { mediaType: MediaTyp
             )}
             {title.genres.length > 0 && (
               <ul className="flex flex-wrap gap-2" aria-label="Genres">
-                {title.genres.map((genre) => (
-                  <li key={genre}>
-                    <Badge variant="secondary" className="px-3 py-1 text-sm">
-                      {genre}
-                    </Badge>
-                  </li>
-                ))}
+                {title.genres.map((genre) => {
+                  const href = genreHref(mediaType, genre);
+                  return (
+                    <li key={genre}>
+                      <Badge
+                        variant="secondary"
+                        className="px-3 py-1 text-sm"
+                        asChild={href !== null}
+                      >
+                        {href ? <Link href={href}>{genre}</Link> : genre}
+                      </Badge>
+                    </li>
+                  );
+                })}
               </ul>
             )}
             <div className="flex flex-wrap gap-3 pt-1">
@@ -207,10 +169,16 @@ export default async function TitleView({ mediaType, id }: { mediaType: MediaTyp
                 <span className="font-semibold">{title.makers.join(", ")}</span>
               </p>
             )}
-            <p className="text-muted-foreground max-w-prose border-l-2 pl-4">{summarize(title)}</p>
+            <p className="text-muted-foreground max-w-prose border-l-2 pl-4">
+              <Suspense fallback={summarize(title)}>
+                <RegionalSummary title={title} />
+              </Suspense>
+            </p>
           </div>
         </div>
-        <WhereToWatch options={title.watchOptions} />
+        <Suspense fallback={<WhereToWatchSkeleton />}>
+          <WhereToWatch title={title} />
+        </Suspense>
       </div>
 
       {title.cast.length > 0 && (

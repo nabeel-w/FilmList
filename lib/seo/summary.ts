@@ -22,9 +22,9 @@ export function hasWatchOptions({ watchOptions }: Pick<TitleDetails, "watchOptio
 }
 
 /** `subject` is how the sentence refers to the title: its name, or "it" after a mention. */
-function whereToWatch(title: TitleDetails, subject = "it"): string {
+function whereToWatch(title: TitleDetails, region: string, subject = "it"): string {
   if (!title.watchOptions || !hasWatchOptions(title)) {
-    return `It is not available online in ${DEFAULT_REGION_NAME} yet.`;
+    return `It is not available online in ${region} yet.`;
   }
   const { stream, rent, buy } = title.watchOptions;
   const ways: [string, WatchProvider[]][] = [
@@ -40,14 +40,14 @@ function whereToWatch(title: TitleDetails, subject = "it"): string {
         (index === 0 ? `${way} ${subject}` : `${way} it`) +
         ` on ${list(providers.map(({ name }) => name))}`,
     );
-  return `In ${DEFAULT_REGION_NAME}, you can ${parts.join(", or ")}.`;
+  return `In ${region}, you can ${parts.join(", or ")}.`;
 }
 
 /**
  * The key facts in plain sentences. Each one makes sense when a search engine or an assistant
  * quotes it, and says nothing that is not in the title's data.
  */
-export function summarize(title: TitleDetails): string {
+export function summarize(title: TitleDetails, region = DEFAULT_REGION_NAME): string {
   const { show } = title;
   const people = [
     title.makers.length > 0 && `${show ? "created" : "directed"} by ${list(title.makers)}`,
@@ -66,7 +66,7 @@ export function summarize(title: TitleDetails): string {
   return [
     `${intro}${people.length > 0 ? ` ${people.join(", ")}` : ""}.`,
     facts,
-    whereToWatch(title),
+    whereToWatch(title, region),
   ]
     .filter(Boolean)
     .join(" ");
@@ -74,7 +74,9 @@ export function summarize(title: TitleDetails): string {
 
 /** For search results: starts with where to watch, because the end is often cut off. */
 export function describe(title: TitleDetails): string {
-  const start = hasWatchOptions(title) ? whereToWatch(title, title.name) : summarize(title);
+  const start = hasWatchOptions(title)
+    ? whereToWatch(title, DEFAULT_REGION_NAME, title.name)
+    : summarize(title);
   return shorten(`${start} ${title.overview}`.trim());
 }
 

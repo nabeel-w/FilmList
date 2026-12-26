@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ContactLink } from "@/components/content/Article";
-import { DEFAULT_REGION_NAME } from "@/lib/region";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { REPOSITORY_URL } from "@/lib/site";
 import waving from "@/public/characters/waving.webp";
@@ -43,8 +42,8 @@ const QUESTIONS: { question: string; answer: ReactNode }[] = [
     question: "Why is “Where to watch” wrong?",
     answer: (
       <>
-        Availability comes from JustWatch and changes often. It is currently shown for{" "}
-        {DEFAULT_REGION_NAME} only.
+        Choose your country on the page of the movie or show, under “Where to watch”. Availability
+        comes from JustWatch and changes often, so it can be a little behind.
       </>
     ),
   },

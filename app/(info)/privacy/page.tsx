@@ -39,9 +39,9 @@ export default function PrivacyPage() {
             With Google sign-in, also your Google account ID and the address of your Google picture.
           </li>
           <li>
-            <strong>Your profile:</strong> what you add yourself, such as a picture, a bio and
-            colours. Uploaded pictures are redrawn, which removes hidden data such as the location,
-            and the original is deleted.
+            <strong>Your profile:</strong> what you add yourself, such as a picture, a bio, colours
+            and your country. Uploaded pictures are redrawn, which removes hidden data such as the
+            location, and the original is deleted.
           </li>
           <li>
             <strong>Your password,</strong> if you use one, only as a scrypt hash. We cannot read
@@ -192,9 +192,9 @@ export default function PrivacyPage() {
       </ArticleSection>
       <ArticleSection id="cookies" heading="Cookies">
         <p>
-          We only use cookies that sign-in needs: one that keeps you signed in, and short-lived ones
-          during a Google sign-in. There are no analytics or advertising cookies, so there is no
-          cookie banner.
+          We only use cookies the site needs: one that keeps you signed in, short-lived ones during
+          a Google sign-in, and one that remembers your country if you choose it without an account.
+          There are no analytics or advertising cookies, so there is no cookie banner.
         </p>
       </ArticleSection>
       <ArticleSection id="services" heading="Services that help us">

@@ -1,6 +1,5 @@
 import "server-only";
 import type { MediaType } from "@/lib/generated/prisma/enums";
-import { DEFAULT_REGION } from "@/lib/region";
 import { getTitle } from "@/lib/tmdb";
 import type { TitleDetails } from "@/lib/tmdb/types";
 
@@ -11,11 +10,9 @@ export function loadTitles<Item extends { mediaType: MediaType; tmdbId: number }
   return Promise.all(
     items.map(async (item) => ({
       item,
-      title: await getTitle(
-        item.mediaType === "MOVIE" ? "movie" : "tv",
-        item.tmdbId,
-        DEFAULT_REGION,
-      ).catch(() => null),
+      title: await getTitle(item.mediaType === "MOVIE" ? "movie" : "tv", item.tmdbId).catch(
+        () => null,
+      ),
     })),
   );
 }

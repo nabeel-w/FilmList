@@ -44,7 +44,7 @@ Share a link and one of them presents the title. The genre decides who, and what
   <img src="docs/images/share-card.webp" alt="Share card for Spirited Away with its poster, year, runtime, rating and one of the friends" width="600" />
 </p>
 
-**Coming up:** friends, shared lists, and watchlists you can make public. Follow the [v1.0.0 milestone](https://github.com/nabeel-w/FilmList/milestones).
+**Also inside:** friends, lists you keep together, invite tickets, profiles, and a watchlist you can make public. For what comes next, see the [v1.0.0 milestone](https://github.com/nabeel-w/FilmList/milestones).
 
 ## Take a look
 
