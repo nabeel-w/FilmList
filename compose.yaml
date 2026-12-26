@@ -1,0 +1,12 @@
+# A throwaway database for development and testing. It lives in memory: stopping it erases everything.
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: dev-only
+    ports: ["127.0.0.1:5433:5432"] # only reachable from this computer
+    tmpfs: /var/lib/postgresql
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 1s
+      retries: 30

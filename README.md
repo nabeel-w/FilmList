@@ -61,7 +61,7 @@ FilmList is designed for phones first.
 
 ## Run it yourself
 
-You need [pnpm](https://pnpm.io/installation), a free [Neon](https://neon.com) Postgres database and a free [TMDB API Read Access Token](https://www.themoviedb.org/settings/api). pnpm downloads the right Node.js version for the project.
+You need [pnpm](https://pnpm.io/installation), [Docker](https://www.docker.com) for a local database and a free [TMDB API Read Access Token](https://www.themoviedb.org/settings/api). pnpm downloads the right Node.js version for the project.
 
 1. Get the code and install the packages:
 
@@ -77,22 +77,25 @@ You need [pnpm](https://pnpm.io/installation), a free [Neon](https://neon.com) P
    cp .env.example .env.local
    ```
 
-   | Variable                            | What it is                                                                                |
-   | ----------------------------------- | ----------------------------------------------------------------------------------------- |
-   | `API_READ_ACCESS_TOKEN`             | The TMDB token. It stays on the server.                                                   |
-   | `DATABASE_URL`                      | The pooled Neon connection string                                                         |
-   | `BETTER_AUTH_SECRET`                | At least 32 random characters, for example from `openssl rand -base64 32`                 |
-   | `BETTER_AUTH_URL`                   | `http://localhost:3000` on your computer                                                  |
-   | `GOOGLE_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Google sign-in is hidden without them.                                          |
-   | `BLOB_READ_WRITE_TOKEN`             | Optional: a private Vercel Blob store, for uploaded pictures                              |
-   | `DIRECT_DATABASE_URL`               | Optional. A direct connection for migrations, if it cannot be derived from `DATABASE_URL` |
+   | Variable                            | What it is                                                                                                            |
+   | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+   | `API_READ_ACCESS_TOKEN`             | The TMDB token. It stays on the server.                                                                               |
+   | `DATABASE_URL`                      | `postgresql://postgres:dev-only@localhost:5433/postgres`, or the pooled string of a [Neon](https://neon.com) database |
+   | `BETTER_AUTH_SECRET`                | At least 32 random characters, for example from `openssl rand -base64 32`                                             |
+   | `BETTER_AUTH_URL`                   | `http://localhost:3000` on your computer                                                                              |
+   | `GOOGLE_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Google sign-in is hidden without them.                                                                      |
+   | `BLOB_READ_WRITE_TOKEN`             | Optional: a private Vercel Blob store, for uploaded pictures                                                          |
+   | `DIRECT_DATABASE_URL`               | Optional. A direct connection for migrations, if it cannot be derived from `DATABASE_URL`                             |
 
-3. Create the tables and start the app:
+3. Start the database, create its tables and start the app:
 
    ```bash
+   pnpm db:local
    pnpm db:deploy
    pnpm dev
    ```
+
+   The local database lives in memory. Stopping it with `docker compose down` erases everything.
 
 4. Open [localhost:3000](http://localhost:3000). The popcorn is on you.
 
@@ -105,6 +108,7 @@ You need [pnpm](https://pnpm.io/installation), a free [Neon](https://neon.com) P
 | `pnpm test`                                   | Runs the unit tests                                  |
 | `pnpm lint`, `pnpm format:check`, `pnpm knip` | Checks the code, its formatting, and what is unused  |
 | `pnpm typecheck`                              | Checks the types                                     |
+| `pnpm db:local`                               | Starts a throwaway database in Docker                |
 | `pnpm db:migrate`                             | Creates a migration after you edit the Prisma schema |
 | `pnpm changeset`                              | Describes your change for the changelog              |
 
