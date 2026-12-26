@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import JsonLd from "@/components/JsonLd";
+import ScrollRow from "@/components/ScrollRow";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -211,7 +212,7 @@ export default async function TitleView({ mediaType, id }: { mediaType: MediaTyp
 
       {title.cast.length > 0 && (
         <Section title="Cast">
-          <ul className="scroll-row -mx-4 scroll-px-4 gap-4 px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6">
+          <ScrollRow label="Cast" className="gap-4">
             {title.cast.map((member) => (
               <li key={member.id} className="w-28 shrink-0 snap-start sm:w-32">
                 <div className="bg-muted relative aspect-square overflow-hidden rounded-full">
@@ -238,7 +239,7 @@ export default async function TitleView({ mediaType, id }: { mediaType: MediaTyp
                 )}
               </li>
             ))}
-          </ul>
+          </ScrollRow>
         </Section>
       )}
 
