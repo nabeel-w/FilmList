@@ -30,10 +30,10 @@ Welcome to the FilmList project! This website allows users to explore movie info
 2. Install dependencies:
 
    ```bash
-   npm install
+   pnpm install
    ```
 
-3. Create a `.env` file in the root directory and add your environment variables:
+3. Create a `.env.local` file in the root directory and add your environment variables:
 
    ```env
    GOOGLE_ID
@@ -42,13 +42,13 @@ Welcome to the FilmList project! This website allows users to explore movie info
    NEXTAUTH_URL
    NEXTAUTH_URL_INTERNAL
    NEXTAUTH_SECRET
-   API_TOKEN
+   API_READ_ACCESS_TOKEN
    ```
 
 4. Run the development server:
 
    ```bash
-   npm run dev
+   pnpm dev
    ```
 
 5. Open your browser and navigate to [http://localhost:3000](http://localhost:3000) to access the website.
@@ -66,5 +66,5 @@ Contributions are welcome! If you find a bug or want to add a new feature, feel 
 This project is licensed under the MIT License.
 
 ---
-Created with ❤️ by [Nabeel Wasif](https://github.com/nabeel-w)
 
+Created with ❤️ by [Nabeel Wasif](https://github.com/nabeel-w)
