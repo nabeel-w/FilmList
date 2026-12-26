@@ -18,9 +18,11 @@ describe("canSeeWatchlist", () => {
 
 describe("canSeeAvatar", () => {
   it("keeps the picture private until there is a public page", () => {
-    expect(canSeeAvatar({ id: "a", username: null }, null)).toBe(false);
-    expect(canSeeAvatar({ id: "a", username: null }, "a")).toBe(true);
-    expect(canSeeAvatar({ id: "a", username: "ana" }, null)).toBe(true);
+    expect(canSeeAvatar({ id: "a", username: null }, null, false)).toBe(false);
+    expect(canSeeAvatar({ id: "a", username: null }, "a", false)).toBe(true);
+    expect(canSeeAvatar({ id: "a", username: null }, "b", false)).toBe(false);
+    expect(canSeeAvatar({ id: "a", username: null }, "b", true)).toBe(true);
+    expect(canSeeAvatar({ id: "a", username: "ana" }, null, false)).toBe(true);
   });
 });
 

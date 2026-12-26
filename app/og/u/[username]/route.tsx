@@ -15,5 +15,6 @@ export async function GET(_request: Request, { params }: RouteContext<"/og/u/[us
       line: friend.line,
       host: friend.host,
     }),
+    { personal: true },
   );
 }

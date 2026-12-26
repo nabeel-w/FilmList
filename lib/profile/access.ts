@@ -17,10 +17,14 @@ export function trustedPicture(image: string | null): string | null {
   return protocol === "https:" && hostname.endsWith(".googleusercontent.com") ? image : null;
 }
 
-/** A picture is as public as the profile it is on, and a profile needs a username to have a page. */
+/**
+ * A picture is as public as the profile it is on, and a profile needs a username to have a page.
+ * Without one, only friends see it.
+ */
 export function canSeeAvatar(
   owner: { id: string; username: string | null },
   viewerId: string | null,
+  areFriends: boolean,
 ): boolean {
-  return owner.username !== null || owner.id === viewerId;
+  return owner.username !== null || owner.id === viewerId || areFriends;
 }

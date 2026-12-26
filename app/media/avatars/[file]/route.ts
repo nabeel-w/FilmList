@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getRelation } from "@/lib/friends/store";
 import { canSeeAvatar } from "@/lib/profile/access";
 import { readFile } from "@/lib/storage";
 
@@ -17,7 +18,9 @@ export async function GET(_request: Request, { params }: RouteContext<"/media/av
   });
   if (!profile) return notFound();
   const viewer = profile.user.username === null ? await getCurrentUser() : null;
-  if (!canSeeAvatar(profile.user, viewer?.id ?? null)) return notFound();
+  const areFriends =
+    viewer !== null && (await getRelation(viewer.id, profile.user.id)) === "friends";
+  if (!canSeeAvatar(profile.user, viewer?.id ?? null, areFriends)) return notFound();
 
   const stream = await readFile(avatarPath);
   if (!stream) return notFound();

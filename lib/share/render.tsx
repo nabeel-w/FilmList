@@ -46,9 +46,11 @@ export async function renderShareCard({ host, ...card }: CardOptions): Promise<B
 
 /** Browsers keep a card for a day. The CDN refreshes it in the background after that. */
 const CACHE = "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
+/** Cards with a name go away soon after the person changes or deletes it. */
+const PERSONAL_CACHE = "public, max-age=300, s-maxage=300";
 
-export function jpegResponse(image: Buffer): Response {
+export function jpegResponse(image: Buffer, { personal = false } = {}): Response {
   return new Response(new Uint8Array(image), {
-    headers: { "Content-Type": "image/jpeg", "Cache-Control": CACHE },
+    headers: { "Content-Type": "image/jpeg", "Cache-Control": personal ? PERSONAL_CACHE : CACHE },
   });
 }

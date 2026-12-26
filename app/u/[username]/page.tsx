@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import FriendButton from "@/components/friends/FriendButton";
 import UserAvatar from "@/components/profile/UserAvatar";
 import ShareButton from "@/components/ShareButton";
 import TitleRow from "@/components/titles/TitleRow";
@@ -116,7 +117,7 @@ async function ProfileContent({ params }: Pick<PageProps<"/u/[username]">, "para
   const { username } = await params;
   const profile = usernameProblem(username) ? null : await getProfile(username);
   if (!profile) notFound();
-  const { person, isOwner, visibility } = profile;
+  const { person, isOwner, visibility, relation } = profile;
 
   return (
     <article className="space-y-8">
@@ -145,7 +146,8 @@ async function ProfileContent({ params }: Pick<PageProps<"/u/[username]">, "para
               </h1>
               <p className="text-muted-foreground font-medium">@{person.username}</p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              {!isOwner && <FriendButton person={person} relation={relation} />}
               <ShareButton path={`/u/${person.username}`} title={`${person.name} on FilmList`} />
               {isOwner && (
                 <Button asChild>

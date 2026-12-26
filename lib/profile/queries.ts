@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getRelation } from "@/lib/friends/store";
 import type { CoverColour, Friend, Visibility } from "@/lib/generated/prisma/enums";
 import { canSeeWatchlist, trustedPicture } from "./access";
 
@@ -82,6 +83,14 @@ export async function getPerson(username: string): Promise<Person | null> {
   return row && toPerson(row);
 }
 
+/** Keeps the order of the ids. */
+export async function getPeople(ids: string[]): Promise<Person[]> {
+  if (ids.length === 0) return [];
+  const rows = await db().user.findMany({ where: { id: { in: ids } }, select: personFields });
+  const people = new Map(rows.map((row) => [row.id, toPerson(row)]));
+  return ids.flatMap((id) => people.get(id) ?? []);
+}
+
 /**
  * A profile as the current visitor may see it. For other people, a private watchlist gives the same
  * result as an empty one, so nothing on the page can tell them apart.
@@ -100,6 +109,8 @@ export async function getProfile(username: string) {
   return {
     person: toPerson(row),
     isOwner,
+    /** Null for visitors who are not signed in. */
+    relation: viewer && !isOwner ? await getRelation(viewer.id, row.id) : null,
     /** Only told to the owner. */
     visibility: isOwner ? watchlistVisibility : null,
     items,
