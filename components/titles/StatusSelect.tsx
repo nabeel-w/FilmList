@@ -2,13 +2,8 @@
 
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
+import { STATUSES } from "@/lib/filters";
 import { setWatchStatus, type TitleRef, type WatchStatus } from "@/lib/watchlist/actions";
-
-const LABELS: Record<WatchStatus, string> = {
-  PLANNED: "Plan to watch",
-  WATCHING: "Watching",
-  WATCHED: "Watched",
-};
 
 interface StatusSelectProps {
   title: TitleRef;
@@ -41,7 +36,7 @@ export default function StatusSelect({ title, name, status }: StatusSelectProps)
       disabled={pending}
       onChange={(event) => change(event.target.value as WatchStatus)}
     >
-      {Object.entries(LABELS).map(([value, label]) => (
+      {Object.entries(STATUSES).map(([value, label]) => (
         <option key={value} value={value}>
           {label}
         </option>

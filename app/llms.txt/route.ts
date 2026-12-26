@@ -5,12 +5,13 @@ const text = `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION}
 
-Every movie and TV show has a page with a short factual summary, rating, cast, trailer, seasons and where to stream, rent or buy it in ${DEFAULT_REGION_NAME}. Pages are public and need no account. Titles with too little information are left out of lists and search.
+Every movie and TV show has a page with a short factual summary, rating, cast, trailer, seasons and where to stream, rent or buy it. The summary covers ${DEFAULT_REGION_NAME}, and visitors can choose another country. Pages are public and need no account. Titles with too little information are left out of lists and search.
 
 ## Pages
 
 - [Home](${absoluteUrl("/")}): movies and TV shows that are trending this week
 - [Search](${absoluteUrl("/search?q=dune")}): results for the name in the \`q\` parameter
+- [Browse](${absoluteUrl("/search?type=tv&sort=rating")}): titles by \`type\`, \`genre\`, \`year\` and \`sort\`
 - Movie: ${absoluteUrl("/movie/")}{id}, for example [Dune: Part Two](${absoluteUrl("/movie/693134")})
 - TV show: ${absoluteUrl("/tv/")}{id}, for example [Breaking Bad](${absoluteUrl("/tv/1396")})
 - [Sitemap](${absoluteUrl("/sitemap.xml")}): popular and trending titles
