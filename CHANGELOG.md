@@ -1,5 +1,11 @@
 # filmlist
 
+## 0.5.0
+
+### Minor Changes
+
+- [#80](https://github.com/nabeel-w/FilmList/pull/80) [`d9ca037`](https://github.com/nabeel-w/FilmList/commit/d9ca037cbb101579ff95e897bf000029f476d0ae) Thanks [@nabeel-w](https://github.com/nabeel-w)! - The home page suggests what to watch next, based on your watchlist. If you like, AI can pick the titles and say why they suit you. That is off until you turn it on.
+
 ## 0.4.0
 
 ### Minor Changes
