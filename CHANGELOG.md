@@ -1,5 +1,29 @@
 # filmlist
 
+## 0.4.0
+
+### Minor Changes
+
+- [#77](https://github.com/nabeel-w/FilmList/pull/77) [`d7a3256`](https://github.com/nabeel-w/FilmList/commit/d7a32564102dd2d4662eaba5a5063b009a3977b3) Thanks [@nabeel-w](https://github.com/nabeel-w)! - Browse movies and TV shows by genre, year and rating, and see results while you type. Choose your country to see where to watch a title there. Filter and sort your watchlist.
+
+- [#78](https://github.com/nabeel-w/FilmList/pull/78) [`0158c99`](https://github.com/nabeel-w/FilmList/commit/0158c990494bf99b5bfb6ce4d2cf309b329f33b4) Thanks [@nabeel-w](https://github.com/nabeel-w)! - See what your friends are watching on the home page, if their watchlist is public. A badge tells you when a friend adds you to a list.
+
+- [#70](https://github.com/nabeel-w/FilmList/pull/70) [`2edc104`](https://github.com/nabeel-w/FilmList/commit/2edc1041fb6380786ee7b2aa02b49f57aeefc4cc) Thanks [@nabeel-w](https://github.com/nabeel-w)! - Friends are here: send a request by username, or share a movie ticket with a short link, a QR code and its own preview card.
+
+- [#67](https://github.com/nabeel-w/FilmList/pull/67) [`e9e671e`](https://github.com/nabeel-w/FilmList/commit/e9e671e40d2391dc1e278abd7309c8e6b4522eac) Thanks [@nabeel-w](https://github.com/nabeel-w)! - Add a support page, a privacy policy and terms of use, linked from every page and from sign-in.
+
+- [#71](https://github.com/nabeel-w/FilmList/pull/71) [`6f628a3`](https://github.com/nabeel-w/FilmList/commit/6f628a36549d8bed8725f8d6375240248ae01bf8) Thanks [@nabeel-w](https://github.com/nabeel-w)! - Keep lists with your friends: choose who can add titles, see who added what, give the list its own cover, and invite people with a ticket.
+
+- [#69](https://github.com/nabeel-w/FilmList/pull/69) [`52f3e3e`](https://github.com/nabeel-w/FilmList/commit/52f3e3e5e33ef0c4b2e818535dad9fb8e55b7218) Thanks [@nabeel-w](https://github.com/nabeel-w)! - Meet your new profile: a page with your picture or a FilmList friend, cover colour, bio, favourites and stats. Choose whether your watchlist is public, share your profile with its own card, and delete your account whenever you want.
+
+### Patch Changes
+
+- [#73](https://github.com/nabeel-w/FilmList/pull/73) [`181844d`](https://github.com/nabeel-w/FilmList/commit/181844d34af64b8931465c33d8273866ba1c40e2) Thanks [@nabeel-w](https://github.com/nabeel-w)! - The privacy policy now spells out how Google user data is used, protected and deleted, and Google sign-in tokens are no longer kept.
+
+- [#79](https://github.com/nabeel-w/FilmList/pull/79) [`17eee62`](https://github.com/nabeel-w/FilmList/commit/17eee625deeb434ffc5611fc2a11288393d5b974) Thanks [@nabeel-w](https://github.com/nabeel-w)! - A problem in one part of a page no longer hides the rest of it. Headings are in order for screen readers.
+
+- [#67](https://github.com/nabeel-w/FilmList/pull/67) [`e9e671e`](https://github.com/nabeel-w/FilmList/commit/e9e671e40d2391dc1e278abd7309c8e6b4522eac) Thanks [@nabeel-w](https://github.com/nabeel-w)! - Form fields and menus keep their light colours on devices that use dark mode.
+
 ## 0.3.0
 
 ### Minor Changes
