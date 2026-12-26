@@ -11,6 +11,9 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  RELEASE_BRANCH: changeset-release/main
+
 jobs:
   # Collects the changesets merged so far into one release PR. Nothing is pushed to main.
   release-pr:
@@ -20,6 +23,7 @@ jobs:
     permissions:
       contents: write # pushes the release branch
       pull-requests: write
+      actions: write # starts CI, see below
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,12 +35,19 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      - id: changesets
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           commit-message: "chore: release"
           pr-title: "Release the next version"
         env:
           GITHUB_TOKEN: ${{ github.token }} # used to link PRs and authors in the changelog
+      # Keep this step. GitHub holds the CI run of a PR opened with the default token until a
+      # maintainer approves it, and the PR cannot merge without the required checks.
+      - if: steps.changesets.outputs.pr-number != ''
+        run: gh workflow run ci.yml --ref "$RELEASE_BRANCH" --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   # After a release PR merges, package.json holds a version that has no tag yet.
   tag:
