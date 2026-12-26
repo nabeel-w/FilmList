@@ -1,66 +1,141 @@
-# FilmList
+<div align="center">
 
-Welcome to the FilmList project! This website allows users to explore movie information, search for movies, maintain watchlists, and more.
+<a href="#run-it-yourself">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/banner-still.webp" />
+    <img src="docs/images/banner.webp" alt="FilmList: find something worth watching. Five friends with popcorn, a drink and a TV remote sway next to a smiling film reel." width="900" />
+  </picture>
+</a>
 
-## Features
+**Explore movies and TV shows, see where to watch them, and keep a watchlist of everything you want to see next.**
 
-- **Search Movies:** Search for movies by title, genre, or other criteria.
-- **Popular Movies:** Display a list of popular movies using data from The Movie Database (TMDb) API.
-- **User Authentication:** Sign in using OAuth providers (Google) or create an account using credentials.
-- **Watchlist:** Maintain a personal watchlist of movies you want to watch.
-- **Watched Movies:** Mark movies as watched and keep track of your viewing history.
+[![CI](https://github.com/nabeel-w/FilmList/actions/workflows/ci.yml/badge.svg)](https://github.com/nabeel-w/FilmList/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/nabeel-w/FilmList?color=ff5722)](https://github.com/nabeel-w/FilmList/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-c23a0e)](LICENSE)
 
-## Technologies Used
+[Meet the friends](#meet-the-friends) · [Take a look](#take-a-look) · [Run it yourself](#run-it-yourself) · [How it works](#how-it-works)
 
-- Frontend: React.js
-- Backend: Next.js
-- Styling: Tailwind CSS
-- Database: Neon Postgres with Prisma
-- Authentication: Better Auth
-- APIs: The Movie Database (TMDb) API
+</div>
 
-## Setup
+## Meet the friends
 
-1. Clone the repository:
+They host your movie night, and each one looks after a part of FilmList.
+
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="public/characters/popcorn.webp" height="170" alt="A woman in an orange hijab hugging a popcorn bucket" /></td>
+    <td align="center" width="20%"><img src="public/characters/remote.webp" height="170" alt="A woman with a black bob holding up a TV remote" /></td>
+    <td align="center" width="20%"><img src="public/characters/soda.webp" height="170" alt="A bearded man in a mustard hoodie with a soda" /></td>
+    <td align="center" width="20%"><img src="public/characters/pointing.webp" height="170" alt="A man with round glasses laughing and pointing up" /></td>
+    <td align="center" width="20%"><img src="public/characters/waving.webp" height="170" alt="A red-haired woman in a wheelchair waving" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Save it</b><br />Add any movie or TV show to your watchlist with one tap.</td>
+    <td align="center"><b>Find it</b><br />Search movies and TV together, and see where to stream, rent or buy.</td>
+    <td align="center"><b>Track it</b><br />Mark titles as planned, watching or watched.</td>
+    <td align="center"><b>Know it</b><br />Ratings, cast, trailers, seasons and the next episode.</td>
+    <td align="center"><b>Share it</b><br />Every title has its own movie night card.</td>
+  </tr>
+</table>
+
+Share a link and one of them presents the title. The genre decides who, and what they say:
+
+<p align="center">
+  <img src="docs/images/share-card.webp" alt="Share card for Spirited Away with its poster, year, runtime, rating and one of the friends" width="600" />
+</p>
+
+**Coming up:** friends, shared lists, and watchlists you can make public. Follow the [v1.0.0 milestone](https://github.com/nabeel-w/FilmList/milestones).
+
+## Take a look
+
+FilmList is designed for phones first.
+
+<p align="center">
+  <img src="docs/images/home-phone.webp" alt="Home page on a phone" width="30%" />
+  <img src="docs/images/title-phone.webp" alt="Movie page on a phone" width="30%" />
+  <img src="docs/images/watchlist-phone.webp" alt="Watchlist on a phone" width="30%" />
+</p>
+<p align="center">
+  <img src="docs/images/home-desktop.webp" alt="Home page on a computer, with 3D popcorn, a clapperboard and a film reel floating around the friends" width="92%" />
+</p>
+
+## Run it yourself
+
+You need [pnpm](https://pnpm.io/installation), a free [Neon](https://neon.com) Postgres database and a free [TMDB API Read Access Token](https://www.themoviedb.org/settings/api). pnpm downloads the right Node.js version for the project.
+
+1. Get the code and install the packages:
 
    ```bash
    git clone https://github.com/nabeel-w/FilmList.git
-   cd FilmList/
-   ```
-
-2. Install dependencies:
-
-   ```bash
+   cd FilmList
    pnpm install
    ```
 
-3. Copy `.env.example` to `.env.local`, fill in the values, then create the database tables:
+2. Copy the example settings, then fill in `.env.local`:
 
    ```bash
    cp .env.example .env.local
-   pnpm db:deploy
    ```
 
-4. Run the development server:
+   | Variable                            | What it is                                                                                |
+   | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+   | `API_READ_ACCESS_TOKEN`             | The TMDB token. It stays on the server.                                                   |
+   | `DATABASE_URL`                      | The pooled Neon connection string                                                         |
+   | `BETTER_AUTH_SECRET`                | At least 32 random characters, for example from `openssl rand -base64 32`                 |
+   | `BETTER_AUTH_URL`                   | `http://localhost:3000` on your computer                                                  |
+   | `GOOGLE_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Google sign-in is hidden without them.                                          |
+   | `DIRECT_DATABASE_URL`               | Optional. A direct connection for migrations, if it cannot be derived from `DATABASE_URL` |
+
+3. Create the tables and start the app:
 
    ```bash
+   pnpm db:deploy
    pnpm dev
    ```
 
-5. Open your browser and navigate to [http://localhost:3000](http://localhost:3000) to access the website.
+4. Open [localhost:3000](http://localhost:3000). The popcorn is on you.
 
-## Screenshots
+### Useful commands
 
-![Website Preview](https://i.ibb.co/qmPq3jc/Screenshot-2023-08-17-231456.png)
+| Command                                       | What it does                                         |
+| --------------------------------------------- | ---------------------------------------------------- |
+| `pnpm dev`                                    | Starts the app and reloads it as you edit            |
+| `pnpm build` and `pnpm start`                 | Builds and runs the production version               |
+| `pnpm test`                                   | Runs the unit tests                                  |
+| `pnpm lint`, `pnpm format:check`, `pnpm knip` | Checks the code, its formatting, and what is unused  |
+| `pnpm typecheck`                              | Checks the types                                     |
+| `pnpm db:migrate`                             | Creates a migration after you edit the Prisma schema |
+| `pnpm changeset`                              | Describes your change for the changelog              |
 
-## Contributing
+## How it works
 
-Contributions are welcome! If you find a bug or want to add a new feature, feel free to submit a pull request.
+<img align="right" src="public/characters/reel.webp" width="110" alt="" />
 
-## License
+- **[Next.js](https://nextjs.org) and React** render pages on the server. Cache Components send the page frame at once and stream in the rest.
+- **TMDB** is only called from the server, and every response is checked and cached. Trending titles and searches are kept for hours, details for days. Titles with too little information are left out.
+- **[Neon](https://neon.com) Postgres and [Prisma](https://www.prisma.io)** store accounts and watchlists.
+- **[Better Auth](https://www.better-auth.com)** handles sign-in and sessions.
+- **[Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com)** style the interface. **[three.js](https://threejs.org)** draws the floating props, once the browser has time for it.
 
-This project is licensed under the MIT License.
+```text
+app/          Pages, share images, sitemap and the auth endpoint
+components/   Interface, grouped by feature. Shared controls are in ui/
+lib/          TMDB client, auth, database, watchlist actions, search metadata
+prisma/       Database schema and migrations
+assets/       Fonts and characters used to draw share images
+docs/         How the artwork was made, and the images on this page
+```
 
----
+## Join in
 
-Created with ❤️ by [Nabeel Wasif](https://github.com/nabeel-w)
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the checks and how releases work, and [docs/artwork.md](docs/artwork.md) has the prompts behind the characters.
+
+## Credits
+
+Film and TV data comes from [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability comes from [JustWatch](https://www.justwatch.com).
+
+Released under the [MIT License](LICENSE). Made by [Nabeel Wasif](https://github.com/nabeel-w).
+
+<p align="center">
+  <img src="public/characters/movie-night.webp" alt="The five friends laughing together on an orange sofa" width="520" />
+</p>

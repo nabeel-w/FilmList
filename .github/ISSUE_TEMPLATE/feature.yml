@@ -1,0 +1,11 @@
+name: Suggest a feature
+description: An idea that would make FilmList better
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Describe the need first, then your idea for it.
+    validations:
+      required: true
