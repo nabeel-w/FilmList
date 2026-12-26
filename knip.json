@@ -1,5 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "project": ["**/*.{ts,tsx,mjs,mts}"],
-  "ignore": ["lib/generated/**"]
+  "project": ["**/*.{ts,tsx,mjs,mts,css}"],
+  "ignoreIssues": {
+    "components/ui/**": ["exports"]
+  }
 }

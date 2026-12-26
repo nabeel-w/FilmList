@@ -24,3 +24,10 @@ export function formatRating(rating: number | null): string | null {
 export function titleHref(title: { mediaType: "movie" | "tv"; id: number }): string {
   return `/${title.mediaType}/${title.id}`;
 }
+
+/** Formats a YYYY-MM-DD date without shifting it across time zones. */
+export function formatDate(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(`${date}T00:00:00Z`),
+  );
+}

@@ -1,13 +1,15 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export default function ErrorPage({ retry }: { error: Error; retry: () => void }) {
   return (
-    <section className="space-y-6 py-16 text-center">
-      <h1 className="head_text">Something went wrong</h1>
-      <p className="text-lg text-gray-600">This part of FilmList could not be loaded.</p>
-      <button type="button" className="black_btn mx-auto" onClick={retry}>
+    <section className="space-y-5 py-16 text-center">
+      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Something went wrong</h1>
+      <p className="text-muted-foreground text-lg">This part of FilmList could not be loaded.</p>
+      <Button size="lg" onClick={retry}>
         Try again
-      </button>
+      </Button>
     </section>
   );
 }

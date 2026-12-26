@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRating, formatRuntime, yearOf } from "./format";
+import { formatDate, formatRating, formatRuntime, yearOf } from "./format";
 
 describe("formatRuntime", () => {
   it.each([
@@ -28,5 +28,11 @@ describe("formatRating", () => {
     expect(formatRating(7.25)).toBe("7.3");
     expect(formatRating(8)).toBe("8.0");
     expect(formatRating(null)).toBeNull();
+  });
+});
+
+describe("formatDate", () => {
+  it("keeps the calendar day", () => {
+    expect(formatDate("2026-01-01")).toBe("1 January 2026");
   });
 });

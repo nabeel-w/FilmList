@@ -1,38 +1,46 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import SearchForm from "@/components/SearchForm";
-import TitleGrid, { TitleGridSkeleton } from "@/components/TitleGrid";
+import SearchForm from "@/components/search/SearchForm";
+import TitleRow, { TitleRowSkeleton } from "@/components/titles/TitleRow";
 import { getTrending } from "@/lib/tmdb";
 import type { MediaType } from "@/lib/tmdb/types";
 
-async function Trending({ mediaType }: { mediaType: MediaType }) {
+const ROWS: { mediaType: MediaType; heading: string }[] = [
+  { mediaType: "movie", heading: "Trending movies" },
+  { mediaType: "tv", heading: "Trending TV shows" },
+];
+
+async function Trending({ mediaType, heading }: (typeof ROWS)[number]) {
   await connection(); // keeps TMDB out of the build, which has no token in CI
-  return <TitleGrid titles={(await getTrending(mediaType)).slice(0, 10)} />;
+  return <TitleRow titles={await getTrending(mediaType)} label={heading} />;
 }
 
 export default function HomePage() {
   return (
-    <section className="flex-center w-full flex-col pb-12">
-      <h1 className="head_text text-center">
-        Discover & Explore
-        <br className="max-md:hidden" />{" "}
-        <span className="orange_gradient">Your Favourite Movies</span>
-      </h1>
-      <p className="desc text-center">
-        Explore movies and TV shows, see where to watch them, and keep a watchlist of everything you
-        want to see next.
-      </p>
-      <SearchForm />
-      {(["movie", "tv"] as const).map((mediaType) => (
-        <section key={mediaType} className="mt-6 w-full">
-          <h2 className="mb-4 text-2xl font-semibold">
-            Trending {mediaType === "movie" ? "movies" : "TV shows"}
-          </h2>
-          <Suspense fallback={<TitleGridSkeleton />}>
-            <Trending mediaType={mediaType} />
-          </Suspense>
-        </section>
-      ))}
-    </section>
+    <>
+      <section className="flex flex-col items-center py-6 text-center sm:py-14">
+        <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
+          Find something <span className="text-gradient-brand">worth watching</span>
+        </h1>
+        <p className="text-muted-foreground mt-4 max-w-xl text-lg sm:mt-6 sm:text-xl">
+          Explore movies and TV shows, see where to watch them, and save the ones you want to see
+          next.
+        </p>
+        <div className="mt-7 flex w-full justify-center sm:mt-9">
+          <SearchForm />
+        </div>
+      </section>
+
+      <div className="space-y-10">
+        {ROWS.map((row) => (
+          <section key={row.mediaType}>
+            <h2 className="mb-4 text-2xl font-bold tracking-tight">{row.heading}</h2>
+            <Suspense fallback={<TitleRowSkeleton />}>
+              <Trending {...row} />
+            </Suspense>
+          </section>
+        ))}
+      </div>
+    </>
   );
 }

@@ -1,52 +1,48 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import SearchForm from "@/components/SearchForm";
-import TitleGrid, { TitleGridSkeleton } from "@/components/TitleGrid";
+import SearchForm from "@/components/search/SearchForm";
+import TitleGrid, { TitleGridSkeleton } from "@/components/titles/TitleGrid";
+import { Button } from "@/components/ui/button";
 import { searchTitles } from "@/lib/tmdb";
 
-export const metadata: Metadata = { title: "Search | FilmList" };
-
-type SearchPageProps = PageProps<"/search">;
+export const metadata: Metadata = { title: "Search" };
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-async function Results({ searchParams }: Pick<SearchPageProps, "searchParams">) {
-  const params = await searchParams;
-  const query = first(params.q)?.trim() ?? "";
-  const requestedPage = Number(first(params.page)) || 1;
-  if (!query) {
-    return (
-      <>
-        <SearchForm />
-        <p>Type a title to start searching.</p>
-      </>
-    );
-  }
-
+async function Results({ query, requestedPage }: { query: string; requestedPage: number }) {
   const { titles, page, totalPages } = await searchTitles(query, requestedPage);
   const pageHref = (target: number) =>
     `/search?${new URLSearchParams({ q: query, page: `${target}` })}`;
 
   return (
     <>
-      <SearchForm key={query} defaultValue={query} />
-      <h1 className="mb-4 text-2xl font-semibold">Results for “{query}”</h1>
-      {titles.length > 0 ? <TitleGrid titles={titles} /> : <p>Nothing to show here.</p>}
+      {titles.length > 0 ? (
+        <TitleGrid titles={titles} />
+      ) : (
+        <p className="text-muted-foreground">
+          {totalPages > 1 ? "Nothing worth showing on this page." : "No movies or TV shows found."}
+        </p>
+      )}
       {totalPages > 1 && (
-        <nav aria-label="Search pages" className="mt-8 flex items-center justify-center gap-4">
+        <nav aria-label="Search pages" className="mt-10 flex items-center justify-center gap-4">
           {page > 1 && (
-            <Link className="outline_btn" href={pageHref(page - 1)}>
-              Previous
-            </Link>
+            <Button asChild variant="outline" size="icon">
+              <Link href={pageHref(page - 1)} aria-label="Previous page">
+                <ChevronLeft aria-hidden="true" />
+              </Link>
+            </Button>
           )}
-          <span>
+          <span className="text-sm font-medium">
             Page {page} of {totalPages}
           </span>
           {page < totalPages && (
-            <Link className="outline_btn" href={pageHref(page + 1)}>
-              Next
-            </Link>
+            <Button asChild variant="outline" size="icon">
+              <Link href={pageHref(page + 1)} aria-label="Next page">
+                <ChevronRight aria-hidden="true" />
+              </Link>
+            </Button>
           )}
         </nav>
       )}
@@ -54,12 +50,30 @@ async function Results({ searchParams }: Pick<SearchPageProps, "searchParams">) 
   );
 }
 
-export default function SearchPage({ searchParams }: SearchPageProps) {
+async function SearchContent({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
+  const params = await searchParams;
+  const query = first(params.q)?.trim() ?? "";
+  const requestedPage = Number(first(params.page)) || 1;
+
   return (
-    <section className="w-full pb-12">
-      <Suspense fallback={<TitleGridSkeleton />}>
-        <Results searchParams={searchParams} />
-      </Suspense>
-    </section>
+    <>
+      <SearchForm key={query} defaultValue={query} />
+      <h1 className="mt-8 mb-5 text-2xl font-bold tracking-tight">
+        {query ? `Results for “${query}”` : "Search movies and TV shows"}
+      </h1>
+      {query && (
+        <Suspense key={`${query}-${requestedPage}`} fallback={<TitleGridSkeleton />}>
+          <Results query={query} requestedPage={requestedPage} />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+export default function SearchPage({ searchParams }: PageProps<"/search">) {
+  return (
+    <Suspense fallback={<SearchForm />}>
+      <SearchContent searchParams={searchParams} />
+    </Suspense>
   );
 }

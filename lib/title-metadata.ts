@@ -7,7 +7,7 @@ export function titleMetadata(title: TitleDetails): Metadata {
   const name = year ? `${title.name} (${year})` : title.name;
   const description = title.overview.slice(0, 200) || undefined;
   return {
-    title: `${name} | FilmList`,
+    title: name,
     description,
     openGraph: {
       title: name,
