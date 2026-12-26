@@ -18,8 +18,11 @@ test("nothing moves for people who prefer less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Trending movies" })).toBeVisible();
-  const moving = await page.evaluate(
-    () => document.getAnimations().filter((animation) => animation.playState === "running").length,
-  );
-  expect(moving).toBe(0);
+  // Animations still run, but for 0.01 ms, so one can be seen just as it starts.
+  const countMoving = () =>
+    page.evaluate(
+      () =>
+        document.getAnimations().filter((animation) => animation.playState === "running").length,
+    );
+  await expect.poll(countMoving).toBe(0);
 });
