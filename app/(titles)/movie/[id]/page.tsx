@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import TitleSkeleton from "@/components/TitleSkeleton";
-import TitleView, { loadTitle } from "@/components/TitleView";
+import TitleSkeleton from "@/components/titles/TitleSkeleton";
+import TitleView, { loadTitle } from "@/components/titles/TitleView";
 import { titleMetadata } from "@/lib/title-metadata";
 
 export async function generateMetadata({ params }: PageProps<"/movie/[id]">): Promise<Metadata> {

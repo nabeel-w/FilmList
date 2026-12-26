@@ -1,0 +1,33 @@
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getCurrentUser } from "@/lib/auth";
+import AccountMenu from "./AccountMenu";
+import Logo from "./Logo";
+import NavLinks from "./NavLinks";
+import SignInLink from "./SignInLink";
+
+async function Account() {
+  const user = await getCurrentUser();
+  if (!user) return <SignInLink />;
+  return <AccountMenu name={user.displayUsername ?? user.name} image={user.image ?? null} />;
+}
+
+export default function SiteHeader() {
+  return (
+    <header className="bg-background/85 sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+        <Logo />
+        <nav aria-label="Main" className="hidden md:block">
+          <Suspense>
+            <NavLinks placement="header" />
+          </Suspense>
+        </nav>
+        <div className="ml-auto">
+          <Suspense fallback={<Skeleton className="size-10 rounded-full" />}>
+            <Account />
+          </Suspense>
+        </div>
+      </div>
+    </header>
+  );
+}
