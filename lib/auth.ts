@@ -1,72 +1,59 @@
-import bcrypt from "bcrypt";
-import type { NextAuthOptions } from "next-auth";
-import CredentialsProvider from "next-auth/providers/credentials";
-import GoogleProvider from "next-auth/providers/google";
-import User from "@/models/users";
-import { connectToDB } from "@/utils/database";
+import "server-only";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+import { username } from "better-auth/plugins";
+import { headers } from "next/headers";
+import { cache } from "react";
+import { db } from "./db";
+import { env } from "./env";
+import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "./auth-rules";
 
-const DEFAULT_AVATAR = "https://img.freepik.com/free-icon/user_318-159711.jpg";
+function createAuth() {
+  const { BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_ID, GOOGLE_CLIENT_SECRET } = env();
 
-export const authOptions: NextAuthOptions = {
-  providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    }),
-    CredentialsProvider({
-      name: "Credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-        signUp: { label: "Sign Up", type: "checkbox" },
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials.password) return null;
-        const { email, password, signUp } = credentials;
-        try {
-          await connectToDB();
-          const existing = await User.findOne({ email });
-
-          if (signUp) {
-            if (existing) return null;
-            const user = await User.create({
-              email,
-              password: await bcrypt.hash(password, 10),
-              image: DEFAULT_AVATAR,
-            });
-            return { id: user.id, email: user.email, image: user.image };
-          }
-
-          if (!existing?.password) return null;
-          const matches = await bcrypt.compare(password, existing.password);
-          return matches ? { id: existing.id, email: existing.email, image: existing.image } : null;
-        } catch (error) {
-          console.error("Credentials sign-in failed", error);
-          return null;
-        }
-      },
-    }),
-  ],
-  callbacks: {
-    async session({ session }) {
-      await connectToDB();
-      const user = await User.findOne({ email: session.user.email });
-      if (user) session.user.id = user.id;
-      return session;
+  return betterAuth({
+    secret: BETTER_AUTH_SECRET,
+    baseURL: BETTER_AUTH_URL,
+    database: prismaAdapter(db(), { provider: "postgresql" }),
+    // Passwords are hashed with scrypt, Better Auth's default.
+    emailAndPassword: { enabled: true, minPasswordLength: PASSWORD_MIN_LENGTH },
+    socialProviders:
+      GOOGLE_ID && GOOGLE_CLIENT_SECRET
+        ? { google: { clientId: GOOGLE_ID, clientSecret: GOOGLE_CLIENT_SECRET } }
+        : {},
+    account: {
+      // Email addresses are not verified yet. Linking by email would let someone register another
+      // person's address first and then share the account once its real owner signs in with Google.
+      accountLinking: { enabled: false },
     },
-    async signIn({ profile }) {
-      if (!profile) return true;
-      try {
-        await connectToDB();
-        if (!(await User.findOne({ email: profile.email }))) {
-          const { picture } = profile as { picture?: string };
-          await User.create({ email: profile.email, image: picture ?? DEFAULT_AVATAR });
-        }
-        return true;
-      } catch (error) {
-        console.error("Google sign-in failed", error);
-        return false;
-      }
+    // Memory storage would give every serverless instance its own counter.
+    rateLimit: { enabled: true, storage: "database" },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user) => {
+            await db().profile.create({ data: { userId: user.id } });
+          },
+        },
+      },
     },
-  },
-};
+    plugins: [
+      username({ minUsernameLength: USERNAME_MIN_LENGTH, maxUsernameLength: USERNAME_MAX_LENGTH }),
+      nextCookies(), // must stay last
+    ],
+  });
+}
+
+let cached: ReturnType<typeof createAuth> | undefined;
+
+/** Created on first use so that builds do not need secrets. */
+export function auth() {
+  return (cached ??= createAuth());
+}
+
+/** The signed-in user, or null. Runs at most once per request. */
+export const getCurrentUser = cache(async () => {
+  const session = await auth().api.getSession({ headers: await headers() });
+  return session?.user ?? null;
+});

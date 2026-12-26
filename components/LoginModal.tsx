@@ -1,133 +1,138 @@
 "use client";
 
-import GoogleIcon from "./GoogleIcon";
-import { signIn } from "next-auth/react";
 import { useState, type FormEvent } from "react";
-import isEmail from "validator/lib/isEmail";
+import { signIn, signUp } from "@/lib/auth-client";
+import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@/lib/auth-rules";
 import ErrorAlert from "./ErrorAlert";
+import GoogleIcon from "./GoogleIcon";
 
-const INPUT_CLASS = "h-8 w-full rounded-md border border-slate-300 bg-transparent pl-2 text-sm";
+interface LoginModalProps {
+  googleEnabled: boolean;
+  onClose: () => void;
+}
 
-export default function LoginModal({ onClose }: { onClose: () => void }) {
-  const [signUp, setSignUp] = useState(false);
+export default function LoginModal({ googleEnabled, onClose }: LoginModalProps) {
+  const [isSignUp, setIsSignUp] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmation, setConfirmation] = useState("");
+  const [pending, setPending] = useState(false);
 
-  async function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isEmail(email)) return setError("Email not valid");
-    if (signUp && password !== confirmation) return setError("Passwords didn't match");
-
-    const result = await signIn("credentials", {
-      redirect: false,
-      email,
-      password,
-      ...(signUp && { signUp: "on" }),
-    });
-    if (result?.error) {
-      return setError(signUp ? "Could not create the account" : "Wrong user credentials");
+    const form = new FormData(event.currentTarget);
+    const field = (name: string) => String(form.get(name) ?? "");
+    const [email, password, username] = [field("email"), field("password"), field("username")];
+    if (isSignUp && password !== field("confirmation")) {
+      setError("Passwords didn't match");
+      return;
     }
-    onClose();
+
+    setPending(true);
+    setError(null);
+    const result = isSignUp
+      ? await signUp.email({ name: username, username, email, password })
+      : await signIn.email({ email, password });
+    setPending(false);
+    if (result.error) setError(result.error.message ?? "Something went wrong, please try again");
+    else onClose();
   }
+
+  const title = isSignUp ? "Sign Up" : "Login";
 
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-25 backdrop-blur-sm">
-      <div className="w-[90%] md:w-[350px]">
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="login-title"
-          className="flex flex-col rounded bg-white p-2"
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="login-title"
+        className="flex w-[90%] flex-col rounded bg-white p-5 md:w-[350px]"
+      >
+        <button
+          type="button"
+          aria-label="Close"
+          className="place-self-end text-xl text-black"
+          onClick={onClose}
         >
+          X
+        </button>
+        {error && <ErrorAlert message={error} onClose={() => setError(null)} />}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <h2 id="login-title" className="orange_gradient my-3 text-center text-3xl font-semibold">
+            {title}
+          </h2>
+          {isSignUp && (
+            <Field
+              label="Username"
+              name="username"
+              autoComplete="username"
+              minLength={USERNAME_MIN_LENGTH}
+              maxLength={USERNAME_MAX_LENGTH}
+              pattern="[A-Za-z0-9_.]+"
+              title="Letters, numbers, dots and underscores"
+            />
+          )}
+          <Field label="Email" name="email" type="email" autoComplete="email" />
+          <Field
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete={isSignUp ? "new-password" : "current-password"}
+            minLength={isSignUp ? PASSWORD_MIN_LENGTH : undefined}
+          />
+          {isSignUp && (
+            <Field
+              label="Confirm Password"
+              name="confirmation"
+              type="password"
+              autoComplete="new-password"
+            />
+          )}
+          <button type="submit" className="black_btn mt-3" disabled={pending}>
+            {pending ? "Please wait…" : title}
+          </button>
+        </form>
+        <p className="my-3 text-center">
+          {isSignUp ? "Already registered?" : "Haven't registered yet?"}{" "}
           <button
             type="button"
-            aria-label="Close"
-            className="place-self-end py-1 pe-3 text-xl text-black"
-            onClick={onClose}
+            className="text-blue-700"
+            onClick={() => {
+              setIsSignUp((previous) => !previous);
+              setError(null);
+            }}
           >
-            X
+            {isSignUp ? "Login" : "Sign Up"}
           </button>
-          {error && <ErrorAlert message={error} onClose={() => setError(null)} />}
-          <div className="flex items-center justify-center p-3">
-            <form onSubmit={handleSubmit} className="flex flex-col justify-center">
-              <h2
-                id="login-title"
-                className="orange_gradient my-3 text-center text-3xl font-semibold"
-              >
-                {signUp ? "Sign Up" : "Login"}
-              </h2>
-              <div className="w-full p-2">
-                <label htmlFor="email" className="orange_gradient">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-              <div className="p-2">
-                <label htmlFor="password" className="orange_gradient">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  autoComplete={signUp ? "new-password" : "current-password"}
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-              {signUp && (
-                <div className="p-2">
-                  <label htmlFor="confirm-password" className="orange_gradient">
-                    Confirm Password
-                  </label>
-                  <input
-                    id="confirm-password"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={confirmation}
-                    onChange={(event) => setConfirmation(event.target.value)}
-                    className={INPUT_CLASS}
-                  />
-                </div>
-              )}
-              <button type="submit" className="black_btn my-5">
-                {signUp ? "Sign Up" : "Login"}
-              </button>
-              <p className="text-center">
-                {signUp ? "Already registered?" : "Haven't registered yet?"}{" "}
-                <button
-                  type="button"
-                  className="text-blue-700"
-                  onClick={() => setSignUp((prev) => !prev)}
-                >
-                  {signUp ? "Login" : "Sign Up"}
-                </button>
-              </p>
-              <div className="m-2 flex items-center justify-center p-2">
-                <hr className="mx-2 w-[50%]" />
-                OR
-                <hr className="mx-2 w-[50%]" />
-              </div>
-              <button type="button" onClick={() => signIn("google")} className="black_btn">
-                <GoogleIcon className="size-4 me-2" />
-                Continue with Google
-              </button>
-            </form>
-          </div>
-        </div>
+        </p>
+        {googleEnabled && (
+          <button
+            type="button"
+            className="outline_btn"
+            onClick={() => signIn.social({ provider: "google", callbackURL: "/" })}
+          >
+            <GoogleIcon className="size-4 me-2" />
+            Continue with Google
+          </button>
+        )}
       </div>
+    </div>
+  );
+}
+
+type FieldProps = { label: string; name: string } & React.ComponentProps<"input">;
+
+function Field({ label, name, ...input }: FieldProps) {
+  return (
+    <div>
+      <label htmlFor={name} className="orange_gradient">
+        {label}
+      </label>
+      <input
+        id={name}
+        name={name}
+        required
+        className="h-9 w-full rounded-md border border-slate-300 bg-transparent px-2 text-sm"
+        {...input}
+      />
     </div>
   );
 }

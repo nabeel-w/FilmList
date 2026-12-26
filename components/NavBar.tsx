@@ -3,13 +3,13 @@
 import { Clapperboard } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
 import { useState } from "react";
+import { signOut, useSession } from "@/lib/auth-client";
 import LoginModal from "./LoginModal";
 
 const FALLBACK_AVATAR = "/assets/images/logo2.svg";
 
-export default function NavBar() {
+export default function NavBar({ googleEnabled }: { googleEnabled: boolean }) {
   const { data: session } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -92,7 +92,9 @@ export default function NavBar() {
           signInButton
         )}
       </div>
-      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
+      {loginOpen && (
+        <LoginModal googleEnabled={googleEnabled} onClose={() => setLoginOpen(false)} />
+      )}
     </nav>
   );
 }

@@ -15,7 +15,8 @@ Welcome to the FilmList project! This website allows users to explore movie info
 - Frontend: React.js
 - Backend: Next.js
 - Styling: Tailwind CSS
-- Database: MongoDB (for user data and watchlists)
+- Database: Neon Postgres with Prisma
+- Authentication: Better Auth
 - APIs: The Movie Database (TMDb) API
 
 ## Setup
@@ -33,16 +34,11 @@ Welcome to the FilmList project! This website allows users to explore movie info
    pnpm install
    ```
 
-3. Create a `.env.local` file in the root directory and add your environment variables:
+3. Copy `.env.example` to `.env.local`, fill in the values, then create the database tables:
 
-   ```env
-   GOOGLE_ID
-   GOOGLE_CLIENT_SECRET
-   MONGODB_URI
-   NEXTAUTH_URL
-   NEXTAUTH_URL_INTERNAL
-   NEXTAUTH_SECRET
-   API_READ_ACCESS_TOKEN
+   ```bash
+   cp .env.example .env.local
+   pnpm db:deploy
    ```
 
 4. Run the development server:

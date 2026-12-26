@@ -4,7 +4,7 @@ import prettier from "eslint-config-prettier/flat";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores([".next/**", "coverage/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "lib/generated/**", "coverage/**", "next-env.d.ts"]),
   ...nextVitals,
   ...nextTypescript,
   prettier,
