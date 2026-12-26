@@ -145,7 +145,7 @@ export function startPropsScene(canvas: HTMLCanvasElement): () => void {
   const props = [
     { object: createPopcorn(), wide: [-0.86, 0.15], narrow: [-0.8, 0.76], turn: 0.5, phase: 0 },
     { object: createReel(), wide: [0.87, 0.3], narrow: [0.8, 0.74], turn: -0.5, phase: 2 },
-    { object: createClapperboard(), wide: [0, 0.7], narrow: [0, 0.76], turn: 0.3, phase: 4 },
+    { object: createClapperboard(), wide: [0, 0.6], narrow: [0, 0.68], turn: 0.3, phase: 4 },
   ] as const;
   for (const { object } of props) scene.add(object);
 
