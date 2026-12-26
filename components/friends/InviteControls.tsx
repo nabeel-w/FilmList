@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { newInvite, turnOffInvite } from "@/lib/friends/actions";
-import { useChange } from "./useChange";
+import { useChange } from "@/components/forms/useChange";
 
 /** Creates, replaces or turns off the invite link. */
 export default function InviteControls({ hasInvite }: { hasInvite: boolean }) {

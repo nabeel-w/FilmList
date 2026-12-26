@@ -18,9 +18,9 @@ export default function NavLinks({ placement, requests }: NavLinksProps) {
   const tabs = placement === "tabs";
 
   return (
-    <ul className={tabs ? "grid grid-cols-4" : "flex gap-1"}>
+    <ul className={tabs ? "grid grid-cols-5" : "flex gap-1"}>
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href;
+        const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <li key={href}>
             <Link

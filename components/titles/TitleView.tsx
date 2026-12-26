@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import JsonLd from "@/components/JsonLd";
 import ScrollRow from "@/components/ScrollRow";
+import AddToList from "@/components/lists/AddToList";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate, formatRating, formatRuntime, tmdbImage, yearOf } from "@/lib/format";
+import { getListsForTitle } from "@/lib/lists/store";
 import { DEFAULT_REGION, DEFAULT_REGION_NAME } from "@/lib/region";
 import { titleStructuredData } from "@/lib/seo/structured-data";
 import { summarize } from "@/lib/seo/summary";
@@ -25,19 +27,20 @@ export async function loadTitle(mediaType: MediaType, id: string) {
 
 async function WatchlistControl({ mediaType, id }: { mediaType: MediaType; id: number }) {
   const user = await getCurrentUser();
-  const saved =
-    user &&
-    (await db().watchlistItem.findUnique({
-      where: {
-        userId_mediaType_tmdbId: {
-          userId: user.id,
-          mediaType: mediaType === "movie" ? "MOVIE" : "TV",
-          tmdbId: id,
-        },
-      },
-    }));
+  const title = { mediaType: mediaType === "movie" ? "MOVIE" : "TV", tmdbId: id } as const;
+  const [saved, lists] = user
+    ? await Promise.all([
+        db().watchlistItem.findUnique({
+          where: { userId_mediaType_tmdbId: { userId: user.id, ...title } },
+        }),
+        getListsForTitle(user.id, title),
+      ])
+    : [null, []];
   return (
-    <WatchlistButton title={{ mediaType, id }} saved={Boolean(saved)} signedIn={Boolean(user)} />
+    <div className="flex flex-wrap gap-3">
+      <WatchlistButton title={{ mediaType, id }} saved={Boolean(saved)} signedIn={Boolean(user)} />
+      {user && <AddToList title={{ mediaType, id }} lists={lists} />}
+    </div>
   );
 }
 

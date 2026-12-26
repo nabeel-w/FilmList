@@ -1,10 +1,8 @@
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { imageResponse, notFound } from "@/lib/media";
 import { getRelation } from "@/lib/friends/store";
 import { canSeeAvatar } from "@/lib/profile/access";
-import { readFile } from "@/lib/storage";
-
-const notFound = () => new Response(null, { status: 404 });
 
 /** Replaced and deleted pictures are not on any profile, so they stop working at once. */
 export async function GET(_request: Request, { params }: RouteContext<"/media/avatars/[file]">) {
@@ -22,13 +20,5 @@ export async function GET(_request: Request, { params }: RouteContext<"/media/av
     viewer !== null && (await getRelation(viewer.id, profile.user.id)) === "friends";
   if (!canSeeAvatar(profile.user, viewer?.id ?? null, areFriends)) return notFound();
 
-  const stream = await readFile(avatarPath);
-  if (!stream) return notFound();
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "image/webp",
-      "Cache-Control": "private, max-age=300",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return imageResponse(avatarPath);
 }

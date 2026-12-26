@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { usernameProblem } from "@/lib/auth-rules";
 import { openInvite } from "@/lib/invites/queries";
 import { createInvite, deleteInvite } from "@/lib/invites/store";
+import { joinList } from "@/lib/lists/store";
 import { getPerson } from "@/lib/profile/queries";
 import { countAttempt } from "@/lib/rate-limit";
 import {
@@ -72,13 +73,23 @@ export async function turnOffInvite(): Promise<Result> {
   return { ok: true };
 }
 
-export async function acceptInvite(code: string): Promise<Result> {
+/** Accepts either kind of invitation. Says where to go next. */
+export async function acceptInvite(
+  code: string,
+): Promise<Result<{ message: string; href: string }>> {
   const user = await getCurrentUser();
   if (!user) return SIGNED_OUT;
   const invite = typeof code === "string" ? await openInvite(code) : null;
   if (!invite) return { ok: false, error: "This invitation is no longer valid" };
   if (invite.inviter.id === user.id) return { ok: false, error: "This is your own invitation" };
-  await befriendInviter(user.id, invite.inviter.id);
+  const { inviter, list } = invite;
+  if (list) {
+    if (!(await joinList(user.id, invite.code))) {
+      return { ok: false, error: "This list is full, or its ticket is no longer valid" };
+    }
+    return { ok: true, message: `Welcome to “${list.name}”!`, href: `/lists/${list.id}` };
+  }
+  await befriendInviter(user.id, inviter.id);
   refresh();
-  return { ok: true };
+  return { ok: true, message: `You and ${inviter.name} are friends now!`, href: "/friends" };
 }

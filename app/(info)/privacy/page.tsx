@@ -50,6 +50,10 @@ export default function PrivacyPage() {
             <strong>Your friends:</strong> friend requests, friendships and your invite link.
           </li>
           <li>
+            <strong>Your lists:</strong> their name, description, cover, members and titles, and who
+            added each title.
+          </li>
+          <li>
             <strong>Your watchlist:</strong> the titles you save, their status, your favourites, and
             when you added them.
           </li>
@@ -78,6 +82,12 @@ export default function PrivacyPage() {
           Your friends see your name and picture even without a username. Anyone who opens your
           invite link sees your name, picture and chosen character. A link works for 7 days, and you
           can turn it off earlier. Nobody else can see who your friends are.
+        </p>
+        <p>
+          Only its members can open a list. They see each other’s name and picture, and who added
+          each title. Anyone who opens a list’s invite link sees its name, colour and character, and
+          the name and picture of its owner. If you delete your account, lists you share go to
+          another member, and titles you added stay without your name.
         </p>
       </ArticleSection>
       <ArticleSection id="why" heading="Why we use it">

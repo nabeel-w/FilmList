@@ -6,13 +6,13 @@ export async function GET(_request: Request, { params }: RouteContext<"/og/join/
   const { code } = await params;
   const invite = await openInvite(code);
   if (!invite) return new Response(null, { status: 404 });
-  const { inviter } = invite;
+  const { friend } = invite.look;
   return jpegResponse(
     await renderShareCard({
-      heading: `${inviter.name} saved you a seat`,
-      facts: "Your ticket to movie night",
-      line: FRIENDS[inviter.friend].line,
-      host: FRIENDS[inviter.friend].host,
+      heading: invite.heading,
+      facts: invite.list ? `A list by ${invite.inviter.name}` : "Your ticket to movie night",
+      line: FRIENDS[friend].line,
+      host: FRIENDS[friend].host,
     }),
     { personal: true },
   );
