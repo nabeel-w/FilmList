@@ -2,13 +2,16 @@ import { ExternalLink, Play, Star, UserRound } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import JsonLd from "@/components/JsonLd";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate, formatRating, formatRuntime, tmdbImage, yearOf } from "@/lib/format";
-import { DEFAULT_REGION } from "@/lib/region";
+import { DEFAULT_REGION, DEFAULT_REGION_NAME } from "@/lib/region";
+import { titleStructuredData } from "@/lib/seo/structured-data";
+import { summarize } from "@/lib/seo/summary";
 import { getTitle } from "@/lib/tmdb";
 import type { MediaType, TitleDetails, WatchProvider } from "@/lib/tmdb/types";
 import TitleRow from "./TitleRow";
@@ -79,7 +82,7 @@ function WhereToWatch({ options }: { options: TitleDetails["watchOptions"] }) {
           <Providers label="Rent" providers={options.rent} />
           <Providers label="Buy" providers={options.buy} />
           <p className="text-muted-foreground text-xs">
-            In India, from{" "}
+            In {DEFAULT_REGION_NAME}, from{" "}
             <a className="underline underline-offset-2" href={options.link}>
               JustWatch
             </a>
@@ -87,7 +90,7 @@ function WhereToWatch({ options }: { options: TitleDetails["watchOptions"] }) {
           </p>
         </>
       ) : (
-        <p className="text-muted-foreground">Not available online in India yet.</p>
+        <p className="text-muted-foreground">Not available online in {DEFAULT_REGION_NAME} yet.</p>
       )}
     </aside>
   );
@@ -127,6 +130,7 @@ export default async function TitleView({ mediaType, id }: { mediaType: MediaTyp
 
   return (
     <article className="space-y-10">
+      <JsonLd data={titleStructuredData(title)} />
       <Hero title={title} />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem] lg:gap-12">
@@ -199,6 +203,7 @@ export default async function TitleView({ mediaType, id }: { mediaType: MediaTyp
                 <span className="font-semibold">{title.makers.join(", ")}</span>
               </p>
             )}
+            <p className="text-muted-foreground max-w-prose border-l-2 pl-4">{summarize(title)}</p>
           </div>
         </div>
         <WhereToWatch options={title.watchOptions} />

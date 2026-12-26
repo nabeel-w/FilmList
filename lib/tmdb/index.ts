@@ -42,6 +42,20 @@ export async function getTrending(mediaType: MediaType): Promise<TitleSummary[]>
   return displayable(results.map(mapTv));
 }
 
+/** The most popular titles overall, for the sitemap. */
+export async function getPopular(mediaType: MediaType, page: number): Promise<TitleSummary[]> {
+  "use cache: remote";
+  cacheLife("days");
+  cacheTag("tmdb", `popular-${mediaType}`);
+
+  if (mediaType === "movie") {
+    const { results } = await tmdbGet("/movie/popular", pageOf(movieSummarySchema), { page });
+    return displayable(results.map(mapMovie));
+  }
+  const { results } = await tmdbGet("/tv/popular", pageOf(tvSummarySchema), { page });
+  return displayable(results.map(mapTv));
+}
+
 async function searchPage(query: string, page: number): Promise<TitlePage> {
   "use cache: remote";
   cacheLife("hours");

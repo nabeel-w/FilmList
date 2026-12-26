@@ -5,19 +5,17 @@ import NavLinks from "@/components/layout/NavLinks";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face" });
 
-// Vercel sets this while building. Link previews need absolute image addresses.
-const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-
 export const metadata: Metadata = {
-  metadataBase: new URL(productionHost ? `https://${productionHost}` : "http://localhost:3000"),
-  title: { default: "FilmList", template: "%s | FilmList" },
-  description:
-    "Explore movies and TV shows, see where to watch them, and keep a watchlist of everything you want to see next.",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
 };
 
 export const viewport: Viewport = { themeColor: "#fafafa", viewportFit: "cover" };

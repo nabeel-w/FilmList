@@ -10,11 +10,17 @@ import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { signInHref } from "@/lib/navigation";
 import { DEFAULT_REGION } from "@/lib/region";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { getTitle } from "@/lib/tmdb";
 import popcorn from "@/public/characters/popcorn.webp";
 import waving from "@/public/characters/waving.webp";
 
-export const metadata: Metadata = { title: "Watchlist" };
+export const metadata: Metadata = pageMetadata({
+  title: "Watchlist",
+  description: "The movies and TV shows you have saved to watch.",
+  path: "/watchlist",
+  index: false,
+});
 
 async function WatchlistItems() {
   const user = await getCurrentUser();
