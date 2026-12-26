@@ -101,6 +101,23 @@ model RateLimit {
 // Profiles and the personal watchlist
 // ---------------------------------------------------------------------------
 
+/// The FilmList character shown for people without a picture.
+enum Friend {
+  POPCORN
+  POINTING
+  REMOTE
+  SODA
+  WAVING
+}
+
+enum CoverColour {
+  LILAC
+  MINT
+  BLUSH
+  AMBER
+  ORANGE
+}
+
 enum Visibility {
   PRIVATE
   PUBLIC
@@ -118,15 +135,17 @@ enum WatchStatus {
 }
 
 model Profile {
-  userId              String     @id
-  bio                 String?    @db.VarChar(280)
+  userId              String      @id
+  bio                 String?     @db.VarChar(280)
   /// ISO 3166-1 alpha-2 country used for watch providers.
-  region              String     @default("IN") @db.Char(2)
+  region              String      @default("IN") @db.Char(2)
   /// Path in the private Blob store; never a public URL.
-  avatarPath          String?
-  watchlistVisibility Visibility @default(PRIVATE)
-  createdAt           DateTime   @default(now())
-  updatedAt           DateTime   @updatedAt
+  avatarPath          String?     @unique
+  friend              Friend      @default(WAVING)
+  cover               CoverColour @default(LILAC)
+  watchlistVisibility Visibility  @default(PRIVATE)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -139,6 +158,7 @@ model WatchlistItem {
   mediaType MediaType
   tmdbId    Int
   status    WatchStatus @default(PLANNED)
+  favourite Boolean     @default(false)
   addedAt   DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 

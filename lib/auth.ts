@@ -7,7 +7,14 @@ import { headers } from "next/headers";
 import { cache } from "react";
 import { db } from "./db";
 import { env } from "./env";
-import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "./auth-rules";
+import {
+  NAME_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  usernameProblem,
+} from "./auth-rules";
+import { deleteFile } from "./storage";
 
 function createAuth() {
   const { BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_ID, GOOGLE_CLIENT_SECRET } = env();
@@ -29,9 +36,24 @@ function createAuth() {
     },
     // Memory storage would give every serverless instance its own counter.
     rateLimit: { enabled: true, storage: "database" },
+    // Profiles are changed through lib/profile/actions.ts, which checks every field.
+    disabledPaths: ["/update-user"],
+    user: {
+      deleteUser: {
+        enabled: true,
+        // First, so that a failure stops the deletion and leaves no file behind.
+        beforeDelete: async ({ id }) => {
+          const profile = await db().profile.findUnique({ where: { userId: id } });
+          if (profile?.avatarPath) await deleteFile(profile.avatarPath);
+        },
+      },
+    },
     databaseHooks: {
       user: {
         create: {
+          before: async (user) => ({
+            data: { ...user, name: user.name.trim().slice(0, NAME_MAX_LENGTH) },
+          }),
           after: async (user) => {
             await db().profile.create({ data: { userId: user.id } });
           },
@@ -39,7 +61,11 @@ function createAuth() {
       },
     },
     plugins: [
-      username({ minUsernameLength: USERNAME_MIN_LENGTH, maxUsernameLength: USERNAME_MAX_LENGTH }),
+      username({
+        minUsernameLength: USERNAME_MIN_LENGTH,
+        maxUsernameLength: USERNAME_MAX_LENGTH,
+        usernameValidator: (value) => usernameProblem(value) === null,
+      }),
       nextCookies(), // must stay last
     ],
   });

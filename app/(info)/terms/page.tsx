@@ -21,8 +21,8 @@ export default function TermsPage() {
           <li>Give an email address that is yours, and keep your password to yourself.</li>
           <li>You need to be at least 13, or old enough to use online services in your country.</li>
           <li>
-            You can stop using FilmList at any time, and ask us to delete your account as described
-            in the{" "}
+            You can stop using FilmList and delete your account at any time in the settings. What
+            happens to your data is in the{" "}
             <Link className="underline underline-offset-4" href="/privacy">
               privacy policy
             </Link>
@@ -35,7 +35,8 @@ export default function TermsPage() {
         <BulletList>
           <li>Do not pretend to be someone else, or use a username meant to insult or harass.</li>
           <li>Do not try to get into other accounts, overload the site or collect data in bulk.</li>
-          <li>We can remove accounts that break these rules.</li>
+          <li>Only upload pictures you may use, and nothing illegal, hateful or sexual.</li>
+          <li>We can remove content and accounts that break these rules.</li>
         </BulletList>
       </ArticleSection>
 

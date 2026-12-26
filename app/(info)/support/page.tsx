@@ -50,14 +50,25 @@ const QUESTIONS: { question: string; answer: ReactNode }[] = [
   },
   {
     question: "Who can see my watchlist?",
-    answer: <>Only you.</>,
+    answer: (
+      <>
+        Only you, unless you make it public in your{" "}
+        <Link className={link} href="/settings">
+          settings
+        </Link>
+        .
+      </>
+    ),
   },
   {
     question: "How do I delete my account?",
     answer: (
       <>
-        Write to us from the email address of your account. We delete the account together with its
-        watchlist. The{" "}
+        Open your{" "}
+        <Link className={link} href="/settings">
+          settings
+        </Link>{" "}
+        and choose “Delete my account”. The{" "}
         <Link className={link} href="/privacy#keep">
           privacy policy
         </Link>{" "}

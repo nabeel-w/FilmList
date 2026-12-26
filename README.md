@@ -84,6 +84,7 @@ You need [pnpm](https://pnpm.io/installation), a free [Neon](https://neon.com) P
    | `BETTER_AUTH_SECRET`                | At least 32 random characters, for example from `openssl rand -base64 32`                 |
    | `BETTER_AUTH_URL`                   | `http://localhost:3000` on your computer                                                  |
    | `GOOGLE_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Google sign-in is hidden without them.                                          |
+   | `BLOB_READ_WRITE_TOKEN`             | Optional: a private Vercel Blob store, for uploaded pictures                              |
    | `DIRECT_DATABASE_URL`               | Optional. A direct connection for migrations, if it cannot be derived from `DATABASE_URL` |
 
 3. Create the tables and start the app:

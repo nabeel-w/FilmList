@@ -1,9 +1,10 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, Settings, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import UserAvatar from "@/components/profile/UserAvatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,8 +14,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/auth-client";
+import type { Person } from "@/lib/profile/queries";
 
-export default function AccountMenu({ name, image }: { name: string; image: string | null }) {
+type AccountMenuProps = Pick<Person, "name" | "username" | "picture" | "friend" | "cover">;
+
+export default function AccountMenu(person: AccountMenuProps) {
+  const { name, username } = person;
   const router = useRouter();
 
   async function handleSignOut() {
@@ -32,15 +37,25 @@ export default function AccountMenu({ name, image }: { name: string; image: stri
         aria-label="Account menu"
         className="focus-visible:ring-ring/50 flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3"
       >
-        <Avatar className="size-9">
-          {image && <AvatarImage src={image} alt="" referrerPolicy="no-referrer" />}
-          <AvatarFallback className="bg-accent text-accent-foreground font-semibold uppercase">
-            {name.slice(0, 1)}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar person={person} className="size-10" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {username && (
+          <DropdownMenuItem className="min-h-11" asChild>
+            <Link href={`/u/${username}`}>
+              <UserRound aria-hidden="true" />
+              Your profile
+            </Link>
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem className="min-h-11" asChild>
+          <Link href="/settings">
+            <Settings aria-hidden="true" />
+            Settings
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem className="min-h-11" onSelect={handleSignOut}>
           <LogOut aria-hidden="true" />
