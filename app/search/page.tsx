@@ -2,10 +2,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import Notice from "@/components/layout/Notice";
 import SearchForm from "@/components/search/SearchForm";
 import TitleGrid, { TitleGridSkeleton } from "@/components/titles/TitleGrid";
 import { Button } from "@/components/ui/button";
 import { searchTitles } from "@/lib/tmdb";
+import pointing from "@/public/characters/pointing.webp";
+import remote from "@/public/characters/remote.webp";
 
 export const metadata: Metadata = { title: "Search" };
 
@@ -21,9 +24,15 @@ async function Results({ query, requestedPage }: { query: string; requestedPage:
       {titles.length > 0 ? (
         <TitleGrid titles={titles} />
       ) : (
-        <p className="text-muted-foreground">
-          {totalPages > 1 ? "Nothing worth showing on this page." : "No movies or TV shows found."}
-        </p>
+        <Notice
+          image={pointing}
+          heading={<h2>{totalPages > 1 ? "Nothing on this page" : "No matches"}</h2>}
+          text={
+            totalPages > 1
+              ? "Titles with too little information are hidden. Try the next page."
+              : "Check the spelling, or try a shorter name."
+          }
+        />
       )}
       {totalPages > 1 && (
         <nav aria-label="Search pages" className="mt-10 flex items-center justify-center gap-4">
@@ -61,6 +70,13 @@ async function SearchContent({ searchParams }: Pick<PageProps<"/search">, "searc
       <h1 className="mt-8 mb-5 text-2xl font-bold tracking-tight">
         {query ? `Results for “${query}”` : "Search movies and TV shows"}
       </h1>
+      {!query && (
+        <Notice
+          image={remote}
+          heading={<h2>What are you in the mood for?</h2>}
+          text="Type the name of a movie or TV show above."
+        />
+      )}
       {query && (
         <Suspense key={`${query}-${requestedPage}`} fallback={<TitleGridSkeleton />}>
           <Results query={query} requestedPage={requestedPage} />
