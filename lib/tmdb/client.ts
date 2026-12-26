@@ -2,7 +2,6 @@ import "server-only";
 import type { z } from "zod";
 import { env } from "@/lib/env";
 
-const BASE_URL = "https://api.themoviedb.org/3";
 const TIMEOUT_MS = 8000;
 
 export class TmdbError extends Error {
@@ -23,7 +22,7 @@ export async function tmdbGet<Schema extends z.ZodType>(
   schema: Schema,
   params: Params = {},
 ): Promise<z.output<Schema>> {
-  const url = new URL(`${BASE_URL}${path}`);
+  const url = new URL(`${env().TMDB_API_URL}${path}`);
   url.searchParams.set("language", "en-US");
   for (const [name, value] of Object.entries(params)) {
     if (value !== undefined) url.searchParams.set(name, String(value));

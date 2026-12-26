@@ -10,8 +10,8 @@ import { getPeople } from "@/lib/profile/queries";
 import { loadTitles } from "@/lib/watchlist/titles";
 
 const DOING: Record<WatchStatus, string> = {
-  PLANNED: "Wants to watch",
-  WATCHING: "Is watching",
+  PLANNED: "Saved this",
+  WATCHING: "Watching",
   WATCHED: "Watched",
 };
 

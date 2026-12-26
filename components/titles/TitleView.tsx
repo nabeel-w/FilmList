@@ -1,10 +1,12 @@
 import { ExternalLink, Play, Star, UserRound } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import JsonLd from "@/components/JsonLd";
 import ScrollRow from "@/components/ScrollRow";
+import SectionBoundary from "@/components/SectionBoundary";
 import AddToList from "@/components/lists/AddToList";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,7 @@ import { genreHref } from "@/lib/filters";
 import { formatDate, formatRating, formatRuntime, tmdbImage, yearOf } from "@/lib/format";
 import { getListsForTitle } from "@/lib/lists/store";
 import { titleStructuredData } from "@/lib/seo/structured-data";
+import { titleMetadata } from "@/lib/seo/metadata";
 import { summarize } from "@/lib/seo/summary";
 import { getTitle } from "@/lib/tmdb";
 import type { MediaType, TitleDetails } from "@/lib/tmdb/types";
@@ -22,9 +25,19 @@ import TitleRow from "./TitleRow";
 import WatchlistButton from "./WatchlistButton";
 import WhereToWatch, { RegionalSummary, WhereToWatchSkeleton } from "./WhereToWatch";
 
-export async function loadTitle(mediaType: MediaType, id: string) {
+async function loadTitle(mediaType: MediaType, id: string) {
   if (!/^[1-9]\d{0,9}$/.test(id)) notFound();
   return (await getTitle(mediaType, Number(id))) ?? notFound();
+}
+
+/** Metadata for a title's page. If TMDB fails, the page explains it and only needs a name. */
+export async function loadTitleMetadata(mediaType: MediaType, id: string): Promise<Metadata> {
+  try {
+    return titleMetadata(await loadTitle(mediaType, id));
+  } catch (error) {
+    unstable_rethrow(error); // "not found" is handled by Next.js
+    return { title: "Something went wrong" };
+  }
 }
 
 async function WatchlistControl({ mediaType, id }: { mediaType: MediaType; id: number }) {
@@ -142,9 +155,11 @@ export default async function TitleView({ mediaType, id }: { mediaType: MediaTyp
               </ul>
             )}
             <div className="flex flex-wrap gap-3 pt-1">
-              <Suspense fallback={<Skeleton className="h-12 w-48 rounded-full" />}>
-                <WatchlistControl mediaType={mediaType} id={title.id} />
-              </Suspense>
+              <SectionBoundary message="Your watchlist could not be loaded.">
+                <Suspense fallback={<Skeleton className="h-12 w-48 rounded-full" />}>
+                  <WatchlistControl mediaType={mediaType} id={title.id} />
+                </Suspense>
+              </SectionBoundary>
               {title.trailerKey && (
                 <Button asChild variant="outline" size="lg">
                   <a
@@ -170,15 +185,19 @@ export default async function TitleView({ mediaType, id }: { mediaType: MediaTyp
               </p>
             )}
             <p className="text-muted-foreground max-w-prose border-l-2 pl-4">
-              <Suspense fallback={summarize(title)}>
-                <RegionalSummary title={title} />
-              </Suspense>
+              <SectionBoundary>
+                <Suspense fallback={summarize(title)}>
+                  <RegionalSummary title={title} />
+                </Suspense>
+              </SectionBoundary>
             </p>
           </div>
         </div>
-        <Suspense fallback={<WhereToWatchSkeleton />}>
-          <WhereToWatch title={title} />
-        </Suspense>
+        <SectionBoundary message="Where to watch could not be loaded.">
+          <Suspense fallback={<WhereToWatchSkeleton />}>
+            <WhereToWatch title={title} />
+          </Suspense>
+        </SectionBoundary>
       </div>
 
       {title.cast.length > 0 && (

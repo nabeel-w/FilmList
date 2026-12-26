@@ -121,6 +121,7 @@ async function WatchlistItems({ searchParams }: Pick<PageProps<"/watchlist">, "s
           {missing} saved {missing === 1 ? "title" : "titles"} could not be loaded right now.
         </p>
       )}
+      {found.length > 0 && <h2 className="sr-only">Titles</h2>}
       <ul className={TITLE_GRID}>
         {sortSaved(found, sort).map(({ item, title }) => (
           <li key={item.id} className="flex flex-col justify-between">

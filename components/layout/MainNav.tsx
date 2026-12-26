@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import SectionBoundary from "@/components/SectionBoundary";
 import NavBadge from "./NavBadge";
 import NavLinks from "./NavLinks";
 
@@ -9,14 +10,18 @@ export default function MainNav({ placement }: { placement: "tabs" | "header" })
         placement={placement}
         badges={{
           "/lists": (
-            <Suspense>
-              <NavBadge name="lists" />
-            </Suspense>
+            <SectionBoundary>
+              <Suspense>
+                <NavBadge name="lists" />
+              </Suspense>
+            </SectionBoundary>
           ),
           "/friends": (
-            <Suspense>
-              <NavBadge name="friends" />
-            </Suspense>
+            <SectionBoundary>
+              <Suspense>
+                <NavBadge name="friends" />
+              </Suspense>
+            </SectionBoundary>
           ),
         }}
       />

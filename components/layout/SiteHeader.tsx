@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import SectionBoundary from "@/components/SectionBoundary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getViewer } from "@/lib/profile/queries";
 import AccountMenu from "./AccountMenu";
@@ -22,9 +23,11 @@ export default function SiteHeader() {
           <MainNav placement="header" />
         </nav>
         <div className="ml-auto">
-          <Suspense fallback={<Skeleton className="size-10 rounded-full" />}>
-            <Account />
-          </Suspense>
+          <SectionBoundary>
+            <Suspense fallback={<Skeleton className="size-10 rounded-full" />}>
+              <Account />
+            </Suspense>
+          </SectionBoundary>
         </div>
       </div>
     </header>
