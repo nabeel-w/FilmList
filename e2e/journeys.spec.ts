@@ -34,6 +34,9 @@ test("someone keeps a watchlist and decides who sees it", async ({ page, browser
   await expect(page.getByRole("heading", { name: "The Last Matinee 1" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Salt and Static 2" })).toBeHidden();
 
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Because of your watchlist" })).toBeVisible();
+
   const visitor = await newVisitor(browser);
   await visitor.goto(`/u/${username}`);
   await expect(visitor.getByRole("heading", { name: username })).toBeVisible();

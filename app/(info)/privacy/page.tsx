@@ -215,6 +215,13 @@ export default function PrivacyPage() {
             <strong>TMDB</strong> provides film and TV data. Our server sends it the words you
             search for, without your name, account or IP address.
           </li>
+          <li>
+            <strong>OpenAI</strong> picks suggestions, only if you turn on “Suggestions picked by
+            AI” in the settings. It then receives the names, kinds, years, genres and statuses of
+            titles on your watchlist. It never receives your name, email address, friends or any
+            Google user data. OpenAI handles what it receives under its own privacy policy. Turning
+            this off deletes the suggestions here.
+          </li>
         </BulletList>
         <p>
           Some of these companies may process data outside your country. Links to trailers, TMDB and

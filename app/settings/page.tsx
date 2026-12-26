@@ -5,9 +5,11 @@ import { Suspense, type ReactNode } from "react";
 import DeleteAccount from "@/components/profile/DeleteAccount";
 import PictureForm from "@/components/profile/PictureForm";
 import ProfileForm from "@/components/profile/ProfileForm";
+import RecommendationsSwitch from "@/components/profile/RecommendationsSwitch";
 import VisibilitySwitch from "@/components/profile/VisibilitySwitch";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isConnected } from "@/lib/chatgpt/session";
 import { db } from "@/lib/db";
 import { signInHref } from "@/lib/navigation";
 import { getViewer } from "@/lib/profile/queries";
@@ -54,6 +56,11 @@ async function Settings() {
       <Section heading="Privacy">
         <VisibilitySwitch isPublic={viewer.watchlistVisibility === "PUBLIC"} />
       </Section>
+      {(viewer.recommendations || (await isConnected())) && (
+        <Section heading="Suggestions">
+          <RecommendationsSwitch enabled={viewer.recommendations} />
+        </Section>
+      )}
       <Section heading="Account">
         <p className="mb-3">
           Signed in as <span className="font-semibold break-all">{viewer.email}</span>. Only you can

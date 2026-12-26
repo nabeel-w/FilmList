@@ -15,6 +15,8 @@ const watchlistItem = vi.hoisted(() => ({
   updateMany: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("next/server", () => ({ after: vi.fn() }));
+vi.mock("@/lib/recommendations/update", () => ({ updateRecommendations: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: () => ({ watchlistItem }) }));
 

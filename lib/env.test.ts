@@ -10,7 +10,11 @@ const valid = {
 
 describe("parseEnv", () => {
   it("accepts a complete environment", () => {
-    expect(parseEnv(valid)).toEqual({ ...valid, TMDB_API_URL: "https://api.themoviedb.org/3" });
+    expect(parseEnv(valid)).toEqual({
+      ...valid,
+      TMDB_API_URL: "https://api.themoviedb.org/3",
+      CHATGPT_MODEL: "gpt-6-luna",
+    });
   });
 
   it("names every missing variable", () => {

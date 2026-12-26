@@ -21,4 +21,5 @@ export default defineConfig([
       "@typescript-eslint/no-explicit-any": "error",
     },
   },
+  { files: ["scripts/**"], rules: { "no-console": "off" } },
 ]);
