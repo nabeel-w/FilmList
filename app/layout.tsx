@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import NavBar from "@/components/NavBar";
-import Provider from "@/components/Provider";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -13,15 +12,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <Provider>
-          <div className="main">
-            <div className="gradient" />
-          </div>
-          <main className="app">
-            <NavBar />
-            {children}
-          </main>
-        </Provider>
+        <div className="main">
+          <div className="gradient" />
+        </div>
+        <main className="app">
+          <NavBar
+            googleEnabled={Boolean(process.env.GOOGLE_ID && process.env.GOOGLE_CLIENT_SECRET)}
+          />
+          {children}
+        </main>
       </body>
     </html>
   );

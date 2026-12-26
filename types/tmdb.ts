@@ -35,6 +35,6 @@ export interface MovieDetailsResponse {
 }
 
 export interface WatchlistEntry {
-  id: string;
+  id: number;
   watched: boolean;
 }

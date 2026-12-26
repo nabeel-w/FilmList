@@ -30,7 +30,7 @@ export default function MovieCard({
   async function markWatched(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault(); // the card itself is a link
     if (watched) return;
-    const response = await fetch("/api/watchlist/add", {
+    const response = await fetch("/api/watchlist", {
       method: "PATCH",
       body: JSON.stringify({ movieId: movie.id }),
     });

@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
+import { useSession } from "@/lib/auth-client";
 import { formatRuntime, imageUrl, starRating } from "@/lib/movie";
 import type {
   MovieDetails,
@@ -14,8 +14,7 @@ import ErrorAlert from "./ErrorAlert";
 import LoadingPage from "./LoadingPage";
 
 export default function MovieDetailsView({ movieId }: { movieId: string }) {
-  const { status } = useSession();
-  const signedIn = status === "authenticated";
+  const signedIn = useSession().data !== null;
   const [movie, setMovie] = useState<MovieDetails | null>(null);
   const [providers, setProviders] = useState<WatchProvider[]>([]);
   const [inWatchlist, setInWatchlist] = useState(false);
@@ -39,11 +38,11 @@ export default function MovieDetailsView({ movieId }: { movieId: string }) {
 
   useEffect(() => {
     if (!signedIn) return;
-    fetch("/api/watchlist/get")
+    fetch("/api/watchlist")
       .then(async (response) => {
         if (!response.ok) return;
         const { movies } = (await response.json()) as { movies: WatchlistEntry[] };
-        setInWatchlist(movies.some((entry) => entry.id === movieId));
+        setInWatchlist(movies.some((entry) => entry.id === Number(movieId)));
       })
       .catch(() => setError("Could not check your watchlist"));
   }, [signedIn, movieId]);
@@ -51,7 +50,7 @@ export default function MovieDetailsView({ movieId }: { movieId: string }) {
   async function addToWatchlist() {
     if (!signedIn) return setError("Login for watchlist");
     try {
-      const response = await fetch("/api/watchlist/add", {
+      const response = await fetch("/api/watchlist", {
         method: "POST",
         body: JSON.stringify({ movieId }),
       });
