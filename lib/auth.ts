@@ -17,6 +17,21 @@ import {
 import { handOverLists } from "./lists/store";
 import { deleteFile } from "./storage";
 
+/**
+ * Google is only asked who someone is, once per sign-in. Its tokens are not needed after that, so they
+ * are never saved. The privacy policy promises this.
+ */
+const withoutTokens = async <Account extends object>(account: Account) => ({
+  data: {
+    ...account,
+    accessToken: null,
+    refreshToken: null,
+    idToken: null,
+    accessTokenExpiresAt: null,
+    refreshTokenExpiresAt: null,
+  },
+});
+
 function createAuth() {
   const { BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_ID, GOOGLE_CLIENT_SECRET } = env();
 
@@ -51,6 +66,7 @@ function createAuth() {
       },
     },
     databaseHooks: {
+      account: { create: { before: withoutTokens }, update: { before: withoutTokens } },
       user: {
         create: {
           before: async (user) => ({
