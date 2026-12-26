@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { tmdbGet } from "./client";
 
-vi.mock("@/lib/env", () => ({ env: () => ({ API_READ_ACCESS_TOKEN: "test-token" }) }));
+vi.mock("@/lib/env", () => ({
+  env: () => ({
+    API_READ_ACCESS_TOKEN: "test-token",
+    TMDB_API_URL: "https://api.themoviedb.org/3",
+  }),
+}));
 
 const schema = z.object({ id: z.number() });
 const fetchMock = vi.fn<typeof fetch>();

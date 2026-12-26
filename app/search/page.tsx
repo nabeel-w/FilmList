@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Notice from "@/components/layout/Notice";
 import FilterBar, { type Filter } from "@/components/filters/FilterBar";
@@ -90,7 +91,10 @@ async function Results({ search, today }: { search: Search; today: string }) {
   return (
     <>
       {titles.length > 0 ? (
-        <TitleGrid titles={titles} />
+        <>
+          <h2 className="sr-only">Titles</h2>
+          <TitleGrid titles={titles} />
+        </>
       ) : (
         <Notice
           image={pointing}
@@ -131,6 +135,7 @@ async function Results({ search, today }: { search: Search; today: string }) {
 
 async function SearchContent({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
   const params = await searchParams;
+  await connection(); // the date below is the visitor's, not that of an earlier render
   const today = new Date().toISOString().slice(0, 10);
   const currentYear = Number(today.slice(0, 4));
   const search = readSearch(params, currentYear);

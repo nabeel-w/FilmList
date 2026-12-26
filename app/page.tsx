@@ -5,6 +5,7 @@ import FriendsHero from "@/components/hero/FriendsHero";
 import FriendActivity from "@/components/home/FriendActivity";
 import Features from "@/components/home/Features";
 import JsonLd from "@/components/JsonLd";
+import SectionBoundary from "@/components/SectionBoundary";
 import SearchForm from "@/components/search/SearchForm";
 import TitleRow, { TitleRowSkeleton } from "@/components/titles/TitleRow";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -51,15 +52,19 @@ export default function HomePage() {
       </section>
 
       <div className="space-y-10">
-        <Suspense>
-          <FriendActivity />
-        </Suspense>
+        <SectionBoundary>
+          <Suspense>
+            <FriendActivity />
+          </Suspense>
+        </SectionBoundary>
         {ROWS.map((row) => (
           <section key={row.mediaType}>
             <h2 className="mb-4 text-2xl font-bold tracking-tight">{row.heading}</h2>
-            <Suspense fallback={<TitleRowSkeleton />}>
-              <Trending {...row} />
-            </Suspense>
+            <SectionBoundary message="These titles could not be loaded.">
+              <Suspense fallback={<TitleRowSkeleton />}>
+                <Trending {...row} />
+              </Suspense>
+            </SectionBoundary>
           </section>
         ))}
       </div>

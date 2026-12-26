@@ -4,6 +4,8 @@ import { z } from "zod";
 const schema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   API_READ_ACCESS_TOKEN: z.string().min(1),
+  /** Only changed by the browser tests. */
+  TMDB_API_URL: z.url().default("https://api.themoviedb.org/3"),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),
   // Google sign-in is offered only when both are set.

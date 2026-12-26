@@ -10,7 +10,7 @@ const valid = {
 
 describe("parseEnv", () => {
   it("accepts a complete environment", () => {
-    expect(parseEnv(valid)).toEqual(valid);
+    expect(parseEnv(valid)).toEqual({ ...valid, TMDB_API_URL: "https://api.themoviedb.org/3" });
   });
 
   it("names every missing variable", () => {

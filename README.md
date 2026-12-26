@@ -112,6 +112,10 @@ You need [pnpm](https://pnpm.io/installation), [Docker](https://www.docker.com) 
 | `pnpm db:migrate`                             | Creates a migration after you edit the Prisma schema |
 | `pnpm changeset`                              | Describes your change for the changelog              |
 
+### Testing
+
+`pnpm test` runs the unit tests. `pnpm test:e2e` clicks through the site in Chrome, on a phone and a desktop screen, and scans every page for accessibility problems. It needs `pnpm build` and the database from `pnpm db:local`, and uses made-up titles instead of TMDB.
+
 ### Deploying
 
 Every merge to `main` goes live on Vercel. A production build first applies new database migrations. If one fails, the build stops and the current version stays online. The old version keeps running until the build is done, so a migration must not break it: add columns and tables first, and remove old ones in a later release.
