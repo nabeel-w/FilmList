@@ -266,8 +266,10 @@ model ListInvite {
 model ListMember {
   listId   String
   userId   String
-  role     ListRole @default(EDITOR)
-  joinedAt DateTime @default(now())
+  role     ListRole  @default(EDITOR)
+  joinedAt DateTime  @default(now())
+  /// Null while someone who was added by the owner has not opened the list.
+  seenAt   DateTime? @default(now())
 
   list List @relation(fields: [listId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

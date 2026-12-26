@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import Notice from "@/components/layout/Notice";
 import LeaveOrDelete from "@/components/lists/LeaveOrDelete";
 import ListCover from "@/components/lists/ListCover";
+import MarkSeen from "@/components/lists/MarkSeen";
 import RemoveTitle from "@/components/lists/RemoveTitle";
 import UserAvatar from "@/components/profile/UserAvatar";
 import TitleCard from "@/components/titles/TitleCard";
@@ -104,6 +105,7 @@ async function ListContent({ params }: Pick<PageProps<"/lists/[id]">, "params">)
 
   return (
     <article className="space-y-8">
+      {list.isNew && <MarkSeen listId={list.id} />}
       <header className="bg-card overflow-hidden rounded-3xl border md:flex">
         <ListCover list={list} className="md:w-96 md:shrink-0 lg:w-md" />
         <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-7">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import FriendsHero from "@/components/hero/FriendsHero";
+import FriendActivity from "@/components/home/FriendActivity";
 import Features from "@/components/home/Features";
 import JsonLd from "@/components/JsonLd";
 import SearchForm from "@/components/search/SearchForm";
@@ -50,6 +51,9 @@ export default function HomePage() {
       </section>
 
       <div className="space-y-10">
+        <Suspense>
+          <FriendActivity />
+        </Suspense>
         {ROWS.map((row) => (
           <section key={row.mediaType}>
             <h2 className="mb-4 text-2xl font-bold tracking-tight">{row.heading}</h2>

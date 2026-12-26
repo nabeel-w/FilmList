@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import Notice from "@/components/layout/Notice";
 import ListCover from "@/components/lists/ListCover";
 import UserAvatar from "@/components/profile/UserAvatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
@@ -54,7 +55,10 @@ async function Lists() {
           >
             <ListCover list={list} />
             <div className="p-4">
-              <h2 className="truncate text-xl font-bold tracking-tight">{list.name}</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="truncate text-xl font-bold tracking-tight">{list.name}</h2>
+                {list.isNew && <Badge className="bg-brand-strong">New</Badge>}
+              </div>
               <div className="mt-2 flex items-center justify-between gap-3">
                 <p className="text-muted-foreground">
                   {list.titleCount} {list.titleCount === 1 ? "title" : "titles"}

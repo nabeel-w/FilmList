@@ -8,12 +8,12 @@ import { NAV_ITEMS } from "./nav-items";
 
 interface NavLinksProps {
   placement: "tabs" | "header";
-  /** Shown on the friends link. */
-  requests: ReactNode;
+  /** Shown on the icon of the link with this address. */
+  badges: Partial<Record<string, ReactNode>>;
 }
 
 /** The main sections: a bottom tab bar on phones, and links in the header on larger screens. */
-export default function NavLinks({ placement, requests }: NavLinksProps) {
+export default function NavLinks({ placement, badges }: NavLinksProps) {
   const pathname = usePathname();
   const tabs = placement === "tabs";
 
@@ -36,7 +36,7 @@ export default function NavLinks({ placement, requests }: NavLinksProps) {
             >
               <span className="relative">
                 <Icon className={tabs ? "size-6" : "size-4"} aria-hidden="true" />
-                {href === "/friends" && requests}
+                {badges[href]}
               </span>
               {label}
             </Link>

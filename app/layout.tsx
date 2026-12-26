@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
-import { Suspense, type ReactNode } from "react";
-import NavLinks from "@/components/layout/NavLinks";
-import RequestCount from "@/components/layout/RequestCount";
+import type { ReactNode } from "react";
+import MainNav from "@/components/layout/MainNav";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
@@ -47,16 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           aria-label="Main"
           className="bg-card/95 fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
         >
-          <Suspense fallback={<div className="h-16" />}>
-            <NavLinks
-              placement="tabs"
-              requests={
-                <Suspense>
-                  <RequestCount />
-                </Suspense>
-              }
-            />
-          </Suspense>
+          <MainNav placement="tabs" />
         </nav>
         <Toaster />
       </body>

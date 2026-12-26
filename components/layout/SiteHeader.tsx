@@ -3,8 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getViewer } from "@/lib/profile/queries";
 import AccountMenu from "./AccountMenu";
 import Logo from "./Logo";
-import NavLinks from "./NavLinks";
-import RequestCount from "./RequestCount";
+import MainNav from "./MainNav";
 import SignInLink from "./SignInLink";
 
 async function Account() {
@@ -20,16 +19,7 @@ export default function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
         <Logo />
         <nav aria-label="Main" className="hidden md:block">
-          <Suspense>
-            <NavLinks
-              placement="header"
-              requests={
-                <Suspense>
-                  <RequestCount />
-                </Suspense>
-              }
-            />
-          </Suspense>
+          <MainNav placement="header" />
         </nav>
         <div className="ml-auto">
           <Suspense fallback={<Skeleton className="size-10 rounded-full" />}>

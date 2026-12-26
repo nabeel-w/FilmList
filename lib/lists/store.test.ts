@@ -192,6 +192,31 @@ describe("a link", () => {
   });
 });
 
+it("is new for a friend who was added, until they open it", async () => {
+  await befriendInviter("stranger", "owner");
+  await lists.addFriendToList("owner", listId, "stranger", "EDITOR");
+  expect(await lists.countNewLists("stranger")).toBe(1);
+  expect((await lists.getLists("stranger"))[0]!.isNew).toBe(true);
+  expect((await lists.getList("stranger", listId))!.isNew).toBe(true);
+  expect((await lists.getList("owner", listId))!.isNew).toBe(false);
+
+  expect(await lists.markSeen("editor", listId)).toBe(false);
+  expect(await lists.countNewLists("stranger")).toBe(1);
+  expect(await lists.markSeen("stranger", listId)).toBe(true);
+  expect(await lists.countNewLists("stranger")).toBe(0);
+
+  await lists.addFriendToList("owner", listId, "stranger", "EDITOR");
+  expect(await lists.countNewLists("stranger")).toBe(0);
+});
+
+it("is not new for someone who joined with a ticket or created it", async () => {
+  await lists.createListInvite("owner", listId, "VIEWER");
+  const { code } = (await lists.getList("owner", listId))!.invite!;
+  await lists.joinList("stranger", code);
+  expect(await lists.countNewLists("stranger")).toBe(0);
+  expect(await lists.countNewLists("owner")).toBe(0);
+});
+
 it("deletes the old cover file when it is replaced or the list is deleted", async () => {
   await lists.setListCover("owner", listId, "lists/a.webp");
   await lists.setListCover("owner", listId, "lists/b.webp");
