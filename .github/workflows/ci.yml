@@ -64,8 +64,11 @@ jobs:
 
   changelog:
     name: changelog
-    # The release PR consumes changesets, so it has none of its own.
-    if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
+    # The release PR consumes changesets, and dependency updates are not user-facing.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.head_ref != 'changeset-release/main' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
