@@ -15,3 +15,10 @@
    ```
 
 5. Open a pull request that links the issue it closes.
+
+## Releases
+
+Nothing is pushed to `main` directly, including releases:
+
+1. When a pull request with a changeset merges, a workflow opens or updates the **Release the next version** pull request. It bumps the version in `package.json` and writes `CHANGELOG.md`.
+2. Merging that pull request creates the `vX.Y.Z` tag and a GitHub release with the same notes.

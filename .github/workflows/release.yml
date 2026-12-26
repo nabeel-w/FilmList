@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  RELEASE_BRANCH: changeset-release/main
+
+jobs:
+  # Collects the changesets merged so far into one release PR. Nothing is pushed to main.
+  release-pr:
+    name: Update the release PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes the release branch
+      pull-requests: write
+      actions: write # starts CI, see below
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: changesets
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          commit-message: "chore: release"
+          pr-title: "Release the next version"
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # used to link PRs and authors in the changelog
+      # Events caused by the default token do not start workflows, so the required checks
+      # would never run on this PR without an explicit start.
+      - if: steps.changesets.outputs.pr-number != ''
+        run: gh workflow run ci.yml --ref "$RELEASE_BRANCH" --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # After a release PR merges, package.json holds a version that has no tag yet.
+  tag:
+    name: Tag and publish the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # creates the tag and the GitHub release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version package.json)
+          if ! grep -q "^## $version$" CHANGELOG.md 2>/dev/null; then
+            echo "Version $version was not produced by a release PR, so there is nothing to publish."
+            exit 0
+          fi
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$version is already published."
+            exit 0
+          fi
+          bash scripts/release-notes.sh "$version" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"
