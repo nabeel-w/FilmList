@@ -1,15 +1,16 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCurrentUser } from "@/lib/auth";
+import { getViewer } from "@/lib/profile/queries";
 import AccountMenu from "./AccountMenu";
 import Logo from "./Logo";
 import NavLinks from "./NavLinks";
 import SignInLink from "./SignInLink";
 
 async function Account() {
-  const user = await getCurrentUser();
-  if (!user) return <SignInLink />;
-  return <AccountMenu name={user.displayUsername ?? user.name} image={user.image ?? null} />;
+  const viewer = await getViewer();
+  if (!viewer) return <SignInLink />;
+  const { name, username, picture, friend, cover } = viewer;
+  return <AccountMenu {...{ name, username, picture, friend, cover }} />;
 }
 
 export default function SiteHeader() {

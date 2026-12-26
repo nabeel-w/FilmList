@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import Notice from "@/components/layout/Notice";
+import FavouriteButton from "@/components/titles/FavouriteButton";
 import StatusSelect from "@/components/titles/StatusSelect";
 import TitleCard from "@/components/titles/TitleCard";
 import { TITLE_GRID, TitleGridSkeleton } from "@/components/titles/TitleGrid";
@@ -9,9 +10,8 @@ import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { signInHref } from "@/lib/navigation";
-import { DEFAULT_REGION } from "@/lib/region";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { getTitle } from "@/lib/tmdb";
+import { loadTitles } from "@/lib/watchlist/titles";
 import popcorn from "@/public/characters/popcorn.webp";
 import waving from "@/public/characters/waving.webp";
 
@@ -56,17 +56,7 @@ async function WatchlistItems() {
     );
   }
 
-  const loaded = await Promise.all(
-    items.map(async (item) => ({
-      item,
-      // One title that fails to load must not hide the rest.
-      title: await getTitle(
-        item.mediaType === "MOVIE" ? "movie" : "tv",
-        item.tmdbId,
-        DEFAULT_REGION,
-      ).catch(() => null),
-    })),
-  );
+  const loaded = await loadTitles(items);
   const missing = loaded.filter(({ title }) => !title).length;
 
   return (
@@ -81,7 +71,14 @@ async function WatchlistItems() {
           ({ item, title }) =>
             title && (
               <li key={item.id} className="flex flex-col justify-between">
-                <TitleCard title={title} />
+                <div className="relative">
+                  <TitleCard title={title} />
+                  <FavouriteButton
+                    title={{ mediaType: title.mediaType, id: title.id }}
+                    name={title.name}
+                    favourite={item.favourite}
+                  />
+                </div>
                 <StatusSelect
                   title={{ mediaType: title.mediaType, id: title.id }}
                   name={title.name}

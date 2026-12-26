@@ -30,21 +30,25 @@ export default function PrivacyPage() {
           is public, so you can check how it works.
         </p>
       </ArticleSection>
-
       <ArticleSection id="what" heading="What we store">
         <p>Without an account, we do not store a profile of you. With an account, we store:</p>
         <BulletList>
           <li>
-            <strong>Your account:</strong> name, username, email address, and a picture if you sign
-            in with Google.
+            <strong>Your account:</strong> name, email address and, if you choose one, a username.
+            With Google sign-in, also the picture from your Google account.
+          </li>
+          <li>
+            <strong>Your profile:</strong> what you add yourself, such as a picture, a bio and
+            colours. Uploaded pictures are redrawn, which removes hidden data such as the location,
+            and the original is deleted.
           </li>
           <li>
             <strong>Your password,</strong> if you use one, only as a scrypt hash. We cannot read
             it.
           </li>
           <li>
-            <strong>Your watchlist:</strong> the titles you save, their status, and when you added
-            them. Only you can see it.
+            <strong>Your watchlist:</strong> the titles you save, their status, your favourites, and
+            when you added them.
           </li>
           <li>
             <strong>Sign-in sessions:</strong> when each one started and ends, with the IP address
@@ -57,6 +61,17 @@ export default function PrivacyPage() {
         </p>
       </ArticleSection>
 
+      <ArticleSection id="public" heading="What other people can see">
+        <p>
+          If you have a username, your profile page is public: anyone can see your name, username,
+          picture, bio, colours and chosen character. Without a username there is no page.
+        </p>
+        <p>
+          Your watchlist is private unless you make it public in the settings. While it is private,
+          other people see an empty one. Your email address is never shown to anyone. Profile pages
+          ask search engines not to list them.
+        </p>
+      </ArticleSection>
       <ArticleSection id="why" heading="Why we use it">
         <BulletList>
           <li>To provide your account and watchlist, which is what you ask for by signing up.</li>
@@ -64,7 +79,6 @@ export default function PrivacyPage() {
         </BulletList>
         <p>We do not use your data for advertising, profiling or training AI models.</p>
       </ArticleSection>
-
       <ArticleSection id="google" heading="Data from Google">
         <p>
           If you choose to sign in with Google, we ask only for your basic profile: your name, email
@@ -72,10 +86,11 @@ export default function PrivacyPage() {
           cannot see your Google password, contacts, files, calendar or email.
         </p>
         <p>
-          We use this data only to create your account, sign you in and show your name and picture
-          to you. We do not sell it, use it for ads, or share it with anyone except the services
-          below that store it for us. FilmList&apos;s use of information received from Google APIs
-          follows the{" "}
+          We use this data only to create your account, sign you in, and show your name and picture
+          on your profile. That profile is only public if you choose a username, and you can change
+          the name and remove the picture. We do not sell it, use it for ads, or share it with
+          anyone except the services below that store it for us. FilmList&apos;s use of information
+          received from Google APIs follows the{" "}
           <a
             className={link}
             href="https://developers.google.com/terms/api-services-user-data-policy"
@@ -92,7 +107,6 @@ export default function PrivacyPage() {
           . That does not delete your FilmList account. See below for how to do that.
         </p>
       </ArticleSection>
-
       <ArticleSection id="cookies" heading="Cookies">
         <p>
           We only use cookies that sign-in needs: one that keeps you signed in, and short-lived ones
@@ -100,12 +114,11 @@ export default function PrivacyPage() {
           cookie banner.
         </p>
       </ArticleSection>
-
       <ArticleSection id="services" heading="Services that help us">
         <BulletList>
           <li>
             <strong>Vercel</strong> hosts the site. It processes technical data such as IP addresses
-            to deliver pages.
+            to deliver pages, and stores uploaded pictures, in Frankfurt, Germany.
           </li>
           <li>
             <strong>Neon</strong> hosts the database, in Frankfurt, Germany.
@@ -124,24 +137,21 @@ export default function PrivacyPage() {
           JustWatch open their own sites, which have their own policies.
         </p>
       </ArticleSection>
-
       <ArticleSection id="keep" heading="How long we keep it">
         <p>
-          We keep your account and watchlist until you ask us to delete them. Deleting an account
-          also deletes its watchlist, sessions and Google sign-in data. Copies can remain in
-          database backups for a short time before they expire.
+          We keep your account until you delete it, which you can do yourself in the settings. That
+          also deletes your profile, picture, watchlist, sessions and Google sign-in data. Copies
+          can remain in database backups for a short time before they expire.
         </p>
       </ArticleSection>
-
       <ArticleSection id="rights" heading="Your choices">
         <p>
-          You can ask for a copy of your data, a correction, or the deletion of your account. Write
-          to <ContactLink /> from the email address of your account, so that we know it is yours. We
-          reply within 30 days. Depending on where you live, you can also complain to your data
-          protection authority.
+          You can change your profile and delete your account in the settings. You can also ask for
+          a copy of your data or a correction. Write to <ContactLink /> from the email address of
+          your account, so that we know it is yours. We reply within 30 days. Depending on where you
+          live, you can also complain to your data protection authority.
         </p>
       </ArticleSection>
-
       <ArticleSection id="children" heading="Children">
         <p>
           FilmList is not meant for children under 13, or under the age at which they can agree to
@@ -149,7 +159,6 @@ export default function PrivacyPage() {
           delete it.
         </p>
       </ArticleSection>
-
       <ArticleSection id="changes" heading="Changes">
         <p>
           When this policy changes, we update the date at the top. Its full history is in the public
