@@ -97,15 +97,43 @@
   color: transparent;
 }
 
-/* A row that scrolls sideways on phones, with the scrollbar hidden. */
+/*
+ * A row that scrolls sideways, with the scrollbar hidden. It reaches the screen edges on phones and
+ * lines up with the page on larger screens. The padding leaves room for focus rings.
+ */
 @utility scroll-row {
+  --row-inset: 1rem;
+  --fade-previous: 0px;
+  --fade-next: 0px;
   display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  margin: -0.375rem calc(var(--row-inset) * -1);
+  padding: 0.375rem var(--row-inset);
+  scroll-padding-inline: var(--row-inset);
+  overflow: auto hidden;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   &::-webkit-scrollbar {
     display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+  @media (width >= 40rem) {
+    --row-inset: 0.375rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-previous),
+      #000 calc(100% - var(--fade-next)),
+      transparent
+    );
+    &[data-more-previous="true"] {
+      --fade-previous: 4rem;
+    }
+    &[data-more-next="true"] {
+      --fade-next: 4rem;
+    }
   }
 }
 
