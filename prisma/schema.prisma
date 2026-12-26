@@ -33,6 +33,7 @@ model User {
   friendRequests Friendship[]    @relation("FriendshipRequester")
   lists          ListMember[]
   listItems      ListItem[]
+  invites        Invite[]
 
   @@map("user")
 }
@@ -196,6 +197,30 @@ model Friendship {
   @@index([userHighId])
   @@index([requesterId])
   @@map("friendship")
+}
+
+/// A link that makes whoever accepts it a friend of the inviter. Deleting it turns the link off.
+model Invite {
+  /// Such as "cosy-popcorn-k7m2qx".
+  code      String   @id
+  /// One link per person at a time.
+  inviterId String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  inviter User @relation(fields: [inviterId], references: [id], onDelete: Cascade)
+
+  @@map("invite")
+}
+
+/// Counts attempts, for limits outside of signing in. Expired rows are deleted.
+model ActionLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+  @@map("action_limit")
 }
 
 enum ListRole {

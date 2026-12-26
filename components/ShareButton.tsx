@@ -4,8 +4,17 @@ import { Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
+interface ShareButtonProps {
+  path: string;
+  title: string;
+  label?: string;
+  variant?: "default" | "outline";
+}
+
 /** Opens the share sheet on phones, and copies the link elsewhere. */
-export default function ShareButton({ path, title }: { path: string; title: string }) {
+export default function ShareButton(props: ShareButtonProps) {
+  const { path, title, label = "Share", variant = "outline" } = props;
+
   async function share() {
     const url = new URL(path, window.location.origin).href;
     const touch = window.matchMedia("(pointer: coarse)").matches;
@@ -24,9 +33,9 @@ export default function ShareButton({ path, title }: { path: string; title: stri
   }
 
   return (
-    <Button type="button" variant="outline" onClick={share}>
+    <Button type="button" variant={variant} onClick={share}>
       <Share2 aria-hidden="true" />
-      Share
+      {label}
     </Button>
   );
 }

@@ -47,6 +47,9 @@ export default function PrivacyPage() {
             it.
           </li>
           <li>
+            <strong>Your friends:</strong> friend requests, friendships and your invite link.
+          </li>
+          <li>
             <strong>Your watchlist:</strong> the titles you save, their status, your favourites, and
             when you added them.
           </li>
@@ -70,6 +73,11 @@ export default function PrivacyPage() {
           Your watchlist is private unless you make it public in the settings. While it is private,
           other people see an empty one. Your email address is never shown to anyone. Profile pages
           ask search engines not to list them.
+        </p>
+        <p>
+          Your friends see your name and picture even without a username. Anyone who opens your
+          invite link sees your name, picture and chosen character. A link works for 7 days, and you
+          can turn it off earlier. Nobody else can see who your friends are.
         </p>
       </ArticleSection>
       <ArticleSection id="why" heading="Why we use it">

@@ -3,15 +3,22 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { NAV_ITEMS } from "./nav-items";
 
+interface NavLinksProps {
+  placement: "tabs" | "header";
+  /** Shown on the friends link. */
+  requests: ReactNode;
+}
+
 /** The main sections: a bottom tab bar on phones, and links in the header on larger screens. */
-export default function NavLinks({ placement }: { placement: "tabs" | "header" }) {
+export default function NavLinks({ placement, requests }: NavLinksProps) {
   const pathname = usePathname();
   const tabs = placement === "tabs";
 
   return (
-    <ul className={tabs ? "grid grid-cols-3" : "flex gap-1"}>
+    <ul className={tabs ? "grid grid-cols-4" : "flex gap-1"}>
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
         const active = pathname === href;
         return (
@@ -27,7 +34,10 @@ export default function NavLinks({ placement }: { placement: "tabs" | "header" }
                 active ? "text-brand-strong" : "text-muted-foreground",
               )}
             >
-              <Icon className={tabs ? "size-6" : "size-4"} aria-hidden="true" />
+              <span className="relative">
+                <Icon className={tabs ? "size-6" : "size-4"} aria-hidden="true" />
+                {href === "/friends" && requests}
+              </span>
               {label}
             </Link>
           </li>

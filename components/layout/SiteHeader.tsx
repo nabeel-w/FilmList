@@ -4,6 +4,7 @@ import { getViewer } from "@/lib/profile/queries";
 import AccountMenu from "./AccountMenu";
 import Logo from "./Logo";
 import NavLinks from "./NavLinks";
+import RequestCount from "./RequestCount";
 import SignInLink from "./SignInLink";
 
 async function Account() {
@@ -20,7 +21,14 @@ export default function SiteHeader() {
         <Logo />
         <nav aria-label="Main" className="hidden md:block">
           <Suspense>
-            <NavLinks placement="header" />
+            <NavLinks
+              placement="header"
+              requests={
+                <Suspense>
+                  <RequestCount />
+                </Suspense>
+              }
+            />
           </Suspense>
         </nav>
         <div className="ml-auto">
