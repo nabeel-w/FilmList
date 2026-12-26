@@ -13,7 +13,7 @@ import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
  *   3. takeUpload reads it back for checking and deletes it. Only a redrawn copy is ever shown.
  */
 
-type Folder = "avatars";
+type Folder = "avatars" | "lists";
 
 const UPLOAD_MAX_BYTES = 5_000_000;
 const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -83,4 +83,12 @@ export async function readFile(path: string): Promise<ReadableStream | null> {
 
 export async function deleteFile(path: string): Promise<void> {
   await del(path);
+}
+
+/** For a file that nothing points at any more: a failure must not undo what the person just did. */
+export async function discardFile(path: string | null | undefined): Promise<void> {
+  if (!path) return;
+  await deleteFile(path).catch((error: unknown) => {
+    console.error("Could not delete an unused file:", error);
+  });
 }

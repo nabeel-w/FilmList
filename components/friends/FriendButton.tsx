@@ -9,7 +9,7 @@ import type { Relation } from "@/lib/friends/store";
 import { signInHref } from "@/lib/navigation";
 import type { Person } from "@/lib/profile/queries";
 import FriendActions from "./FriendActions";
-import { useChange } from "./useChange";
+import { useChange } from "@/components/forms/useChange";
 
 interface FriendButtonProps {
   person: Pick<Person, "id" | "name" | "username">;

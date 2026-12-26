@@ -1,12 +1,12 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { changeFriend } from "@/lib/friends/actions";
 import type { Relation } from "@/lib/friends/store";
-import { useChange } from "./useChange";
+import ConfirmButton from "@/components/forms/ConfirmButton";
+import { useChange } from "@/components/forms/useChange";
 
 interface FriendActionsProps {
   otherId: string;
@@ -17,7 +17,6 @@ interface FriendActionsProps {
 /** What someone can do about a friendship or an open request. */
 export default function FriendActions({ otherId, name, relation }: FriendActionsProps) {
   const { pending, run } = useChange();
-  const [confirming, setConfirming] = useState(false);
 
   if (relation === "received") {
     return (
@@ -64,29 +63,13 @@ export default function FriendActions({ otherId, name, relation }: FriendActions
     );
   }
 
-  return confirming ? (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        type="button"
-        autoFocus
-        className="bg-destructive hover:bg-destructive/85"
-        disabled={pending}
-        onClick={() => run(() => changeFriend("remove", otherId))}
-      >
-        Remove friend
-      </Button>
-      <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
-        Keep
-      </Button>
-    </div>
-  ) : (
-    <Button
-      type="button"
-      variant="ghost"
-      aria-label={`Remove ${name} from your friends`}
-      onClick={() => setConfirming(true)}
-    >
-      Remove
-    </Button>
+  return (
+    <ConfirmButton
+      label="Remove"
+      description={`Remove ${name} from your friends`}
+      confirmLabel="Remove friend"
+      disabled={pending}
+      onConfirm={() => run(() => changeFriend("remove", otherId))}
+    />
   );
 }

@@ -14,6 +14,7 @@ import {
   USERNAME_MIN_LENGTH,
   usernameProblem,
 } from "./auth-rules";
+import { handOverLists } from "./lists/store";
 import { deleteFile } from "./storage";
 
 function createAuth() {
@@ -43,6 +44,7 @@ function createAuth() {
         enabled: true,
         // First, so that a failure stops the deletion and leaves no file behind.
         beforeDelete: async ({ id }) => {
+          await handOverLists(id);
           const profile = await db().profile.findUnique({ where: { userId: id } });
           if (profile?.avatarPath) await deleteFile(profile.avatarPath);
         },

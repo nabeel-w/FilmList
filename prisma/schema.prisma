@@ -230,16 +230,37 @@ enum ListRole {
 }
 
 model List {
-  id          String   @id @default(cuid(2))
-  name        String   @db.VarChar(80)
-  description String?  @db.VarChar(500)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id          String      @id @default(cuid(2))
+  name        String      @db.VarChar(80)
+  description String?     @db.VarChar(500)
+  /// Path in the private Blob store; never a public URL.
+  coverPath   String?     @unique
+  /// Shown when there is no picture.
+  friend      Friend      @default(POPCORN)
+  cover       CoverColour @default(MINT)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   members ListMember[]
   items   ListItem[]
+  invite  ListInvite?
 
   @@map("list")
+}
+
+/// A link that lets whoever accepts it join a list. Deleting it turns the link off.
+model ListInvite {
+  /// Has the same form as the code of an Invite.
+  code      String   @id
+  /// One link per list at a time.
+  listId    String   @unique
+  role      ListRole
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  list List @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@map("list_invite")
 }
 
 model ListMember {

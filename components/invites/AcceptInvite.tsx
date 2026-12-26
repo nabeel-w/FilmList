@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { acceptInvite } from "@/lib/friends/actions";
-import { useChange } from "./useChange";
+import { useChange } from "@/components/forms/useChange";
 
-export default function AcceptInvite({ code, name }: { code: string; name: string }) {
+export default function AcceptInvite({ code }: { code: string }) {
   const { pending, run } = useChange();
   const router = useRouter();
   return (
@@ -17,9 +17,9 @@ export default function AcceptInvite({ code, name }: { code: string; name: strin
       onClick={() =>
         run(
           () => acceptInvite(code),
-          () => {
-            toast.success(`You and ${name} are friends now!`);
-            router.push("/friends");
+          ({ message, href }) => {
+            toast.success(message);
+            router.push(href);
           },
         )
       }

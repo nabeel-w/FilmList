@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addFriend } from "@/lib/friends/actions";
-import { useChange } from "./useChange";
+import { useChange } from "@/components/forms/useChange";
 
 export default function AddFriendForm() {
   const { pending, run } = useChange();

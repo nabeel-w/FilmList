@@ -6,17 +6,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { NAME_MAX_LENGTH, usernameProblem } from "@/lib/auth-rules";
 import { db } from "@/lib/db";
 import { redrawImage } from "@/lib/images";
-import {
-  createUpload,
-  deleteFile,
-  saveImage,
-  takeUpload,
-  uploadsEnabled,
-  type UploadPermission,
-} from "@/lib/storage";
+import { discardFile, saveImage, takeUpload } from "@/lib/storage";
 import { COVER_VALUES, FRIEND_VALUES } from "./options";
 
-export type ProfileField = "name" | "username" | "bio";
+type ProfileField = "name" | "username" | "bio";
 export type ProfileResult =
   { ok: true } | { ok: false; error?: string; fields?: Partial<Record<ProfileField, string>> };
 
@@ -97,23 +90,10 @@ async function replacePicture(userId: string, avatarPath: string | null) {
     create: { userId, avatarPath },
     update: { avatarPath },
   });
-  if (previous?.avatarPath) {
-    await deleteFile(previous.avatarPath).catch((error: unknown) => {
-      console.error("Could not delete a replaced picture:", error);
-    });
-  }
+  await discardFile(previous?.avatarPath);
 }
 
-/** The browser then sends the file straight to the store, and calls finishPictureUpload. */
-export async function startPictureUpload(): Promise<
-  { ok: true; upload: UploadPermission } | { ok: false; error: string }
-> {
-  const user = await getCurrentUser();
-  if (!user) return SIGNED_OUT;
-  if (!uploadsEnabled()) return { ok: false, error: "Uploading is not available right now" };
-  return { ok: true, upload: await createUpload(user.id) };
-}
-
+/** The second half of an upload that began with startUpload. */
 export async function finishPictureUpload(path: string): Promise<ProfileResult> {
   const user = await getCurrentUser();
   if (!user) return SIGNED_OUT;
