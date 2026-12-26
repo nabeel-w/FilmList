@@ -1,3 +1,5 @@
 allowBuilds:
   "@prisma/engines": true
+  # Only an optimisation for its command line.
+  esbuild: false
   prisma: true

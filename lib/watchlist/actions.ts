@@ -1,9 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { updateRecommendations } from "@/lib/recommendations/update";
 
 const titleSchema = z.object({
   mediaType: z.enum(["movie", "tv"]).transform((value) => (value === "movie" ? "MOVIE" : "TV")),
@@ -31,6 +33,7 @@ export async function addToWatchlist(input: TitleRef): Promise<ActionResult> {
     data: { userId: user.id, mediaType: title.mediaType, tmdbId: title.id },
     skipDuplicates: true,
   });
+  after(() => updateRecommendations(user.id));
   refresh();
   return { ok: true };
 }
@@ -66,6 +69,7 @@ export async function setFavourite(input: TitleRef, favourite: boolean): Promise
     data: { favourite },
   });
   if (count === 0) return NOT_SAVED;
+  after(() => updateRecommendations(user.id));
   refresh();
   return { ok: true };
 }
@@ -82,6 +86,7 @@ export async function setWatchStatus(input: TitleRef, status: WatchStatus): Prom
     data: { status: parsedStatus },
   });
   if (count === 0) return NOT_SAVED;
+  after(() => updateRecommendations(user.id));
   refresh();
   return { ok: true };
 }

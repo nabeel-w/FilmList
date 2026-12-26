@@ -34,6 +34,7 @@ model User {
   lists          ListMember[]
   listItems      ListItem[]
   invites        Invite[]
+  suggestions    RecommendationSet?
 
   @@map("user")
 }
@@ -145,12 +146,40 @@ model Profile {
   friend              Friend      @default(WAVING)
   cover               CoverColour @default(LILAC)
   watchlistVisibility Visibility  @default(PRIVATE)
+  /// Whether the person agreed to have suggestions picked by a language model.
+  recommendations     Boolean     @default(false)
   createdAt           DateTime    @default(now())
   updatedAt           DateTime    @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("profile")
+}
+
+/// The latest suggestions that a language model picked for someone.
+model RecommendationSet {
+  userId    String   @id
+  /// A list of { mediaType, tmdbId, reason }.
+  picks     Json
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("recommendation_set")
+}
+
+/// The owner's ChatGPT session. One row, written by scripts/chatgpt.ts.
+model ChatgptConnection {
+  id          String    @id
+  /// Encrypted with a key that is only in the environment.
+  secret      String
+  connected   Boolean
+  /// Code of the last problem.
+  problem     String?
+  pausedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@map("chatgpt_connection")
 }
 
 model WatchlistItem {

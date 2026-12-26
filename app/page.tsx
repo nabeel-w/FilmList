@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import FriendsHero from "@/components/hero/FriendsHero";
+import ForYou from "@/components/home/ForYou";
 import FriendActivity from "@/components/home/FriendActivity";
 import Features from "@/components/home/Features";
 import JsonLd from "@/components/JsonLd";
@@ -55,6 +56,11 @@ export default function HomePage() {
         <SectionBoundary>
           <Suspense>
             <FriendActivity />
+          </Suspense>
+        </SectionBoundary>
+        <SectionBoundary>
+          <Suspense>
+            <ForYou />
           </Suspense>
         </SectionBoundary>
         {ROWS.map((row) => (

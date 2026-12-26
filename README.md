@@ -116,6 +116,15 @@ You need [pnpm](https://pnpm.io/installation), [Docker](https://www.docker.com) 
 
 `pnpm test` runs the unit tests. `pnpm test:e2e` clicks through the site in Chrome, on a phone and a desktop screen, and scans every page for accessibility problems. It needs `pnpm build` and the database from `pnpm db:local`, and uses made-up titles instead of TMDB.
 
+### Suggestions
+
+The home page suggests titles based on your watchlist, using TMDB alone. ChatGPT can pick them instead, for people who turn that on in the settings. It uses the plan of the account that the owner connects:
+
+1. Put a key from `openssl rand -base64 32` in `.env.local` as `CHATGPT_SESSION_KEY`, and the same one in the production environment.
+2. Run `pnpm chatgpt connect` and approve it in the browser. The session is saved, encrypted, in the database that `.env.local` points to.
+
+`pnpm chatgpt status`, `check` and `revoke` do the rest. The website itself cannot create, show or change the session. It asks at most once a day per person and 25 times a day in total, after a watchlist changes and never while a page loads. The session ends if it is not used for 30 days.
+
 ### Deploying
 
 Every merge to `main` goes live on Vercel. A production build first applies new database migrations. If one fails, the build stops and the current version stays online. The old version keeps running until the build is done, so a migration must not break it: add columns and tables first, and remove old ones in a later release.

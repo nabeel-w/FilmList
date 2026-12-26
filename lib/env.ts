@@ -11,6 +11,9 @@ const schema = z.object({
   // Google sign-in is offered only when both are set.
   GOOGLE_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  // Suggestions picked by ChatGPT need this key and a session from scripts/chatgpt.ts.
+  CHATGPT_SESSION_KEY: z.string().optional(),
+  CHATGPT_MODEL: z.string().min(1).default("gpt-6-luna"),
 });
 
 export type Env = z.infer<typeof schema>;

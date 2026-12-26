@@ -39,6 +39,7 @@ interface PersonRow {
     friend: Friend;
     cover: CoverColour;
     watchlistVisibility: Visibility;
+    recommendations: boolean;
   } | null;
 }
 
@@ -67,6 +68,7 @@ export const getViewer = cache(async () => {
     email: user.email,
     hasUploadedPicture: Boolean(row.profile?.avatarPath),
     watchlistVisibility: row.profile?.watchlistVisibility ?? ("PRIVATE" as const),
+    recommendations: row.profile?.recommendations ?? false,
   };
 });
 

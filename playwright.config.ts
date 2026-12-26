@@ -42,6 +42,7 @@ export default defineConfig({
         GOOGLE_ID: "",
         GOOGLE_CLIENT_SECRET: "",
         BLOB_READ_WRITE_TOKEN: "",
+        CHATGPT_SESSION_KEY: "",
       },
     },
   ],
