@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { signIn, signUp } from "@/lib/auth-client";
 import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@/lib/auth-rules";
@@ -12,6 +13,7 @@ interface LoginModalProps {
 }
 
 export default function LoginModal({ googleEnabled, onClose }: LoginModalProps) {
+  const router = useRouter();
   const [isSignUp, setIsSignUp] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -32,8 +34,12 @@ export default function LoginModal({ googleEnabled, onClose }: LoginModalProps) 
       ? await signUp.email({ name: username, username, email, password })
       : await signIn.email({ email, password });
     setPending(false);
-    if (result.error) setError(result.error.message ?? "Something went wrong, please try again");
-    else onClose();
+    if (result.error) {
+      setError(result.error.message ?? "Something went wrong, please try again");
+      return;
+    }
+    router.refresh(); // the page was rendered for a signed-out visitor
+    onClose();
   }
 
   const title = isSignUp ? "Sign Up" : "Login";

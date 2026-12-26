@@ -54,6 +54,7 @@ export function auth() {
 
 /** The signed-in user, or null. Runs at most once per request. */
 export const getCurrentUser = cache(async () => {
-  const session = await auth().api.getSession({ headers: await headers() });
+  const requestHeaders = await headers(); // first, so prerendering stops before auth needs secrets
+  const session = await auth().api.getSession({ headers: requestHeaders });
   return session?.user ?? null;
 });
