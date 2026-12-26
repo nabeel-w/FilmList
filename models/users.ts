@@ -1,7 +1,7 @@
 import { Schema, model, models, type Model } from "mongoose";
 import type { WatchlistEntry } from "@/types/tmdb";
 
-export interface UserRecord {
+interface UserRecord {
   email: string;
   password?: string;
   image?: string;
@@ -20,6 +20,7 @@ const userSchema = new Schema<UserRecord>({
   movies: [filmSchema],
 });
 
-const User = (models.User as Model<UserRecord> | undefined) ?? model<UserRecord>("User", userSchema);
+const User =
+  (models.User as Model<UserRecord> | undefined) ?? model<UserRecord>("User", userSchema);
 
 export default User;

@@ -1,6 +1,6 @@
 "use client";
 
-import MovieIcon from "@mui/icons-material/Movie";
+import { Clapperboard } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
@@ -47,7 +47,7 @@ export default function NavBar() {
         {session ? (
           <div className="flex gap-3 md:gap-5">
             <Link className="black_btn" href="/watchlist">
-              <MovieIcon className="mx-2" />
+              <Clapperboard className="mx-2" aria-hidden="true" />
               Watchlist
             </Link>
             <button className="outline_btn me-2" type="button" onClick={() => signOut()}>
@@ -74,8 +74,12 @@ export default function NavBar() {
             </button>
             {menuOpen && (
               <div className="dropdown">
-                <Link href="/watchlist" className="dropdown_link" onClick={() => setMenuOpen(false)}>
-                  <MovieIcon className="mx-2" />
+                <Link
+                  href="/watchlist"
+                  className="dropdown_link"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <Clapperboard className="mx-2" aria-hidden="true" />
                   Watchlist
                 </Link>
                 <button type="button" onClick={() => signOut()} className="black_btn mt-5 w-full">

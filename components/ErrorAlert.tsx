@@ -13,7 +13,12 @@ export default function ErrorAlert({ message, onClose }: ErrorAlertProps) {
         <strong className="font-bold">Error! </strong>
         {message}
       </span>
-      <button type="button" aria-label="Dismiss error" className="text-xl leading-none" onClick={onClose}>
+      <button
+        type="button"
+        aria-label="Dismiss error"
+        className="text-xl leading-none"
+        onClick={onClose}
+      >
         &times;
       </button>
     </div>

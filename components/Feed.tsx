@@ -1,7 +1,7 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { FaSearch } from "react-icons/fa";
 import type { MovieSummary } from "@/types/tmdb";
 import ErrorAlert from "./ErrorAlert";
 import LoadingCard from "./LoadingCard";
@@ -43,7 +43,10 @@ export default function Feed() {
     setLoading(true);
     setError(null);
     try {
-      setSearch({ query: term, results: await fetchMovies(`/api/search?name=${encodeURIComponent(term)}`) });
+      setSearch({
+        query: term,
+        results: await fetchMovies(`/api/search?name=${encodeURIComponent(term)}`),
+      });
     } catch {
       setError("Search failed, please try again");
     } finally {
@@ -61,7 +64,11 @@ export default function Feed() {
 
   return (
     <>
-      <form role="search" className="relative z-0 mb-3 mt-3 w-full p-5 sm:mb-0" onSubmit={handleSubmit}>
+      <form
+        role="search"
+        className="relative z-0 mb-3 mt-3 w-full p-5 sm:mb-0"
+        onSubmit={handleSubmit}
+      >
         <input
           ref={inputRef}
           type="search"
@@ -73,7 +80,7 @@ export default function Feed() {
           onFocus={scrollToInput}
         />
         <button type="submit" aria-label="Search" className="absolute inset-y-0 right-0 px-10 py-2">
-          <FaSearch />
+          <Search className="size-4" aria-hidden="true" />
         </button>
       </form>
       {error && <ErrorAlert message={error} onClose={() => setError(null)} />}

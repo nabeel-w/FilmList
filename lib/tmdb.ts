@@ -12,7 +12,7 @@ export async function tmdbFetch<T>(path: string): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
     headers: {
       accept: "application/json",
-      Authorization: `Bearer ${process.env.API_TOKEN}`,
+      Authorization: `Bearer ${process.env.API_READ_ACCESS_TOKEN}`,
     },
   });
   if (!response.ok) throw new TmdbError(response.status);

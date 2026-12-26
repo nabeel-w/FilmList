@@ -1,6 +1,6 @@
 "use client";
 
-import GoogleIcon from "@mui/icons-material/Google";
+import GoogleIcon from "./GoogleIcon";
 import { signIn } from "next-auth/react";
 import { useState, type FormEvent } from "react";
 import isEmail from "validator/lib/isEmail";
@@ -52,7 +52,10 @@ export default function LoginModal({ onClose }: { onClose: () => void }) {
           {error && <ErrorAlert message={error} onClose={() => setError(null)} />}
           <div className="flex items-center justify-center p-3">
             <form onSubmit={handleSubmit} className="flex flex-col justify-center">
-              <h2 id="login-title" className="orange_gradient my-3 text-center text-3xl font-semibold">
+              <h2
+                id="login-title"
+                className="orange_gradient my-3 text-center text-3xl font-semibold"
+              >
                 {signUp ? "Sign Up" : "Login"}
               </h2>
               <div className="w-full p-2">
@@ -104,7 +107,11 @@ export default function LoginModal({ onClose }: { onClose: () => void }) {
               </button>
               <p className="text-center">
                 {signUp ? "Already registered?" : "Haven't registered yet?"}{" "}
-                <button type="button" className="text-blue-700" onClick={() => setSignUp((prev) => !prev)}>
+                <button
+                  type="button"
+                  className="text-blue-700"
+                  onClick={() => setSignUp((prev) => !prev)}
+                >
                   {signUp ? "Login" : "Sign Up"}
                 </button>
               </p>
@@ -114,8 +121,8 @@ export default function LoginModal({ onClose }: { onClose: () => void }) {
                 <hr className="mx-2 w-[50%]" />
               </div>
               <button type="button" onClick={() => signIn("google")} className="black_btn">
-                <GoogleIcon className="me-0.5 p-1 ps-0" />
-                Sign In
+                <GoogleIcon className="size-4 me-2" />
+                Continue with Google
               </button>
             </form>
           </div>

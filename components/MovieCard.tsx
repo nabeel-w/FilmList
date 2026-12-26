@@ -1,6 +1,6 @@
 "use client";
 
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import { CircleCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type MouseEvent } from "react";
@@ -53,7 +53,9 @@ export default function MovieCard({
         )}
         <div className="px-6 py-4">
           <div className="mb-2 text-xl font-bold">{movie.title}</div>
-          <p className="ms-1 text-sm font-semibold text-gray-500">{releaseYear(movie.release_date)}</p>
+          <p className="ms-1 text-sm font-semibold text-gray-500">
+            {releaseYear(movie.release_date)}
+          </p>
         </div>
         <div className="mb-5 ms-6 mt-2.5 flex items-center">
           {[1, 2, 3, 4, 5].map((star) => (
@@ -78,7 +80,7 @@ export default function MovieCard({
               className={`${watched ? "green_btn" : "black_btn"} me-2 ms-3`}
               onClick={markWatched}
             >
-              <CheckCircleOutlineIcon />
+              <CircleCheck aria-hidden="true" />
             </button>
           )}
         </div>

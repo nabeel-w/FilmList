@@ -4,7 +4,12 @@ import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { formatRuntime, imageUrl, starRating } from "@/lib/movie";
-import type { MovieDetails, MovieDetailsResponse, WatchlistEntry, WatchProvider } from "@/types/tmdb";
+import type {
+  MovieDetails,
+  MovieDetailsResponse,
+  WatchlistEntry,
+  WatchProvider,
+} from "@/types/tmdb";
 import ErrorAlert from "./ErrorAlert";
 import LoadingPage from "./LoadingPage";
 
