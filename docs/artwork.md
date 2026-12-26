@@ -10,6 +10,8 @@ The characters, the group scene and the film reel mascot were generated with Cha
 | `app/icon.png`, `public/icons/`      | Browser tab and installed app icons          |
 | `app/opengraph-image.png`            | Preview when a link is shared                |
 
+Share images for titles and other pages are drawn when needed by `components/share/ShareCard.tsx`, with PNG copies of the characters from `assets/share/`. `lib/share/host.ts` decides which friend presents a title, based on its genre.
+
 The popcorn, clapperboard and film reel floating around the hero are not images. They are built from shapes in `components/hero/props-scene.ts`.
 
 ## Prompts

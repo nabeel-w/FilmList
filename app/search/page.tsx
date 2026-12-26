@@ -6,11 +6,18 @@ import Notice from "@/components/layout/Notice";
 import SearchForm from "@/components/search/SearchForm";
 import TitleGrid, { TitleGridSkeleton } from "@/components/titles/TitleGrid";
 import { Button } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { searchTitles } from "@/lib/tmdb";
 import pointing from "@/public/characters/pointing.webp";
 import remote from "@/public/characters/remote.webp";
 
-export const metadata: Metadata = { title: "Search" };
+export const metadata: Metadata = pageMetadata({
+  title: "Search movies and TV shows",
+  description:
+    "Search movies and TV shows by name to see ratings, cast, trailers and where to watch.",
+  path: "/search",
+  index: false,
+});
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 

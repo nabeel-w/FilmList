@@ -1,11 +1,25 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import FriendsHero from "@/components/hero/FriendsHero";
 import Features from "@/components/home/Features";
+import JsonLd from "@/components/JsonLd";
 import SearchForm from "@/components/search/SearchForm";
 import TitleRow, { TitleRowSkeleton } from "@/components/titles/TitleRow";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { siteStructuredData } from "@/lib/seo/structured-data";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { getTrending } from "@/lib/tmdb";
 import type { MediaType } from "@/lib/tmdb/types";
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: `${SITE_NAME}: find movies and TV shows worth watching`,
+    description: SITE_DESCRIPTION,
+    path: "/",
+  }),
+  title: { absolute: `${SITE_NAME}: find movies and TV shows worth watching` },
+};
 
 const ROWS: { mediaType: MediaType; heading: string }[] = [
   { mediaType: "movie", heading: "Trending movies" },
@@ -20,6 +34,7 @@ async function Trending({ mediaType, heading }: (typeof ROWS)[number]) {
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={siteStructuredData()} />
       <section className="flex flex-col items-center pb-10 text-center sm:pt-4 sm:pb-14">
         <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
           Find something <span className="text-gradient-brand">worth watching</span>
