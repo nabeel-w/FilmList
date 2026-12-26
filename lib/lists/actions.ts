@@ -113,6 +113,12 @@ export async function deleteList(listId: string): Promise<Result> {
   return known && (await store.deleteList(user.id, known)) ? { ok: true } : REFUSED;
 }
 
+export async function markListSeen(listId: string): Promise<void> {
+  const known = id.safeParse(listId).data;
+  const user = await getCurrentUser();
+  if (user && known && (await store.markSeen(user.id, known))) refresh();
+}
+
 export async function leaveList(listId: string): Promise<Result> {
   const known = id.safeParse(listId).data;
   const user = await getCurrentUser();

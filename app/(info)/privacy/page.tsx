@@ -167,9 +167,10 @@ export default function PrivacyPage() {
           picture, bio, colours and chosen character. Without a username there is no page.
         </p>
         <p>
-          Your watchlist is private unless you make it public in the settings. While it is private,
-          other people see an empty one. Your email address is never shown to anyone. Profile pages
-          ask search engines not to list them.
+          Your watchlist is private unless you make it public in the settings. While it is public,
+          your friends also see the titles you saved or watched lately on their home page. While it
+          is private, other people see an empty one. Your email address is never shown to anyone.
+          Profile pages ask search engines not to list them.
         </p>
         <p>
           Your friends see your name and picture even without a username. Anyone who opens your

@@ -78,10 +78,11 @@ export async function getList(me: string, listId: string) {
       invite: true,
     },
   });
-  const role = list?.members.find((member) => member.userId === me)?.role;
-  if (!list || !role) return null;
+  const membership = list?.members.find((member) => member.userId === me);
+  if (!list || !membership) return null;
+  const { role, seenAt } = membership;
   const invite = list.invite && list.invite.expiresAt > new Date() ? list.invite : null;
-  return { ...list, role, invite: role === "OWNER" ? invite : null };
+  return { ...list, role, isNew: seenAt === null, invite: role === "OWNER" ? invite : null };
 }
 
 /** The lists someone is on, most recently changed first. */
@@ -90,11 +91,28 @@ export async function getLists(me: string) {
     where: { members: { some: { userId: me } } },
     orderBy: { updatedAt: "desc" },
     include: {
-      members: { orderBy: { joinedAt: "asc" }, select: { userId: true, role: true } },
+      members: { orderBy: { joinedAt: "asc" }, select: { userId: true, seenAt: true } },
       _count: { select: { items: true } },
     },
   });
-  return lists.map(({ _count, ...list }) => ({ ...list, titleCount: _count.items }));
+  return lists.map(({ _count, ...list }) => ({
+    ...list,
+    titleCount: _count.items,
+    isNew: list.members.some((member) => member.userId === me && member.seenAt === null),
+  }));
+}
+
+/** Lists that a friend added someone to and that they have not opened. */
+export function countNewLists(me: string): Promise<number> {
+  return db().listMember.count({ where: { userId: me, seenAt: null } });
+}
+
+export async function markSeen(me: string, listId: string): Promise<boolean> {
+  const { count } = await db().listMember.updateMany({
+    where: { listId, userId: me, seenAt: null },
+    data: { seenAt: new Date() },
+  });
+  return count === 1;
 }
 
 /** The lists someone can add titles to, and whether this title is already there. */
@@ -141,9 +159,17 @@ async function touch(listId: string) {
 }
 
 /** Adds someone, or does nothing if they are already on the list. Never changes a role. */
-async function addMember(listId: string, userId: string, role: GuestRole): Promise<boolean> {
+async function addMember(
+  listId: string,
+  userId: string,
+  role: GuestRole,
+  seenAt: Date | null,
+): Promise<boolean> {
   if ((await db().listMember.count({ where: { listId } })) >= MAX_MEMBERS) return false;
-  await db().listMember.createMany({ data: { listId, userId, role }, skipDuplicates: true });
+  await db().listMember.createMany({
+    data: { listId, userId, role, seenAt },
+    skipDuplicates: true,
+  });
   return true;
 }
 
@@ -161,7 +187,7 @@ export async function addFriendToList(me: string, listId: string, other: string,
       },
     }),
   ]);
-  return list && friendship ? addMember(listId, other, role) : false;
+  return list && friendship ? addMember(listId, other, role, null) : false;
 }
 
 export async function setMemberRole(me: string, listId: string, other: string, role: GuestRole) {
@@ -272,7 +298,7 @@ export async function findListInvite(code: string) {
 export async function joinList(me: string, code: string): Promise<boolean> {
   const invite = await findListInvite(code);
   if (!invite || invite.role === "OWNER") return false;
-  return addMember(invite.list.id, me, invite.role);
+  return addMember(invite.list.id, me, invite.role, new Date());
 }
 
 export async function isMember(me: string, listId: string): Promise<boolean> {
