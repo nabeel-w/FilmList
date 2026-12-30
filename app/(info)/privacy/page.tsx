@@ -18,8 +18,8 @@ export default function PrivacyPage() {
   return (
     <Article
       title="Privacy policy"
-      updated="26 December 2026"
-      intro="The short version: you can explore FilmList without an account. If you create one, we store what is needed to sign you in and keep your watchlist. No ads, no tracking, and we never sell your data."
+      updated="30 December 2026"
+      intro="The short version: you can explore FilmList without an account. If you create one, we store what is needed to sign you in and keep your watchlist. No ads, no tracking across other sites, and we never sell your data."
     >
       <ArticleSection id="who" heading="Who runs FilmList">
         <p>
@@ -66,6 +66,14 @@ export default function PrivacyPage() {
         <p>
           To stop abuse such as password guessing, we also count sign-in requests per IP address,
           whether or not you have an account.
+        </p>
+        <p>
+          We also count visits, with or without an account, using Vercel Web Analytics. For each
+          page view it records the time, the page, the website you came from, your approximate
+          location (country, region and city), and your browser, operating system and kind of
+          device. It does not record your name, account or IP address. To tell visitors apart, it
+          uses a code calculated from the request, which is discarded after 24 hours. We remove
+          invite codes, usernames, list addresses and search words before anything is sent.
         </p>
       </ArticleSection>
 
@@ -188,6 +196,7 @@ export default function PrivacyPage() {
         <BulletList>
           <li>To provide your account and watchlist, which is what you ask for by signing up.</li>
           <li>To keep accounts and the site secure, which is in everyone&apos;s interest.</li>
+          <li>To see which pages are used, so that we can improve them.</li>
         </BulletList>
         <p>We do not use your data for advertising, profiling or training AI models.</p>
       </ArticleSection>
@@ -202,7 +211,8 @@ export default function PrivacyPage() {
         <BulletList>
           <li>
             <strong>Vercel</strong> hosts the site. It processes technical data such as IP addresses
-            to deliver pages, and stores uploaded pictures, in Frankfurt, Germany.
+            to deliver pages, and stores uploaded pictures, in Frankfurt, Germany. It also counts
+            visits for us, as described above.
           </li>
           <li>
             <strong>Neon</strong> hosts the database, in Frankfurt, Germany.
