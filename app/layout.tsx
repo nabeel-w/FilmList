@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import MainNav from "@/components/layout/MainNav";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
+import VisitCounter from "@/components/layout/VisitCounter";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <MainNav placement="tabs" />
         </nav>
         <Toaster />
+        <VisitCounter />
       </body>
     </html>
   );
