@@ -1,5 +1,11 @@
 # filmlist
 
+## 0.6.0
+
+### Minor Changes
+
+- [#83](https://github.com/nabeel-w/FilmList/pull/83) [`dcaa845`](https://github.com/nabeel-w/FilmList/commit/dcaa845cf59311e5f0bdb7ab2c5b157d3ad84013) Thanks [@nabeel-w](https://github.com/nabeel-w)! - FilmList now counts page views with Vercel Web Analytics, without cookies. Invite codes, usernames, lists and search words are left out. The privacy policy explains it.
+
 ## 0.5.0
 
 ### Minor Changes
